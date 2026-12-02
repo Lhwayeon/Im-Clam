@@ -1,0 +1,2987 @@
+/* 한글 픽셀 폰트: 파일을 assets/fonts/pixel-korean.ttf 에 넣으면 자동 적용 (없으면 Galmuri → 기본 폰트) */
+@font-face{font-family:PixelKR;src:url(assets/fonts/Moneygraphy-Pixel.ttf) format("truetype");font-display:swap}
+:root{
+  --f:PixelKR,Galmuri11,Galmuri9,DungGeunMo,"Malgun Gothic",sans-serif;
+  --ink:#3b2a14;--line:#4a3418;--cream:#fff4d6;--gold:#fbd36b;--blue:#bfe3f7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#12303a;font-family:var(--f);color:var(--ink);image-rendering:pixelated;-webkit-font-smoothing:none}
+img{image-rendering:pixelated;max-width:100%;max-height:100%}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#app{position:relative;width:100%;height:100vh;height:100dvh}
+.screen{position:absolute;inset:0;display:none;overflow:hidden}
+.screen.active{display:flex}
+#game.active{display:grid}
+.bg{background:var(--bg,none) center/cover no-repeat,var(--fb,#2aa3b8)}
+
+/* 버튼 */
+.btn{border:4px solid var(--line);border-radius:16px;background:var(--gold);padding:10px 20px;font-size:clamp(15px,2.4vw,20px);
+  box-shadow:0 5px 0 #b9852b,inset 0 3px 0 #fff3b8;transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b9852b}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.btn.blue{background:var(--blue);box-shadow:0 5px 0 #5b97b8,inset 0 3px 0 #fff}
+.btn.big {
+  font-size: clamp(20px, 2.8vw, 26px);
+  padding: 20px 50px;
+  border-radius: 999px;
+}
+/* 설정 버튼: 모든 화면 공통 (assets/ui/settings-icon.png) */
+.gear{flex:none;width:clamp(44px,6vmin,56px);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;transition:transform .15s}
+.gear:hover{transform:scale(1.12)}
+.gear:active{transform:scale(.96)}
+.gear-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.gear.gear-fallback{border:4px solid var(--line);border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #b9852b}
+#title .gear{position:absolute;top:12px;right:12px;z-index:2}
+
+/* 캐릭터 */
+.clam{width:clamp(130px,28vmin,270px);aspect-ratio:1;display:grid;place-items:center;animation:bob 2s steps(4) infinite}
+.clam img{width:100%;height:100%;object-fit:contain}
+.fb{position:relative;display:block;text-align:center;line-height:1}
+.fb b{font-size:clamp(70px,17vmin,150px);font-weight:400}
+.fb small{position:absolute;left:0;right:0;top:46%;font-size:clamp(24px,6vmin,50px)}
+.ico{width:34px;height:34px;display:grid;place-items:center;font-size:22px}
+.ico img{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.shake{animation:shake .4s steps(4)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+
+/* 로비 화면 전체 배치 */
+#title {
+  position: absolute;
+  inset: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 56px);
+  box-sizing: border-box;
+  padding: clamp(210px, 27vh, 260px) clamp(16px, 4vw, 56px) 30px;
+}
+
+/* 왼쪽 재첩 영` */
+.lobby-left {
+  flex: 1 1 55%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4vh, 36px);
+}
+
+/* 제목 이미지 */
+.lobby-logo {
+  position: absolute;
+  top: clamp(25px, 5vh, 50px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(85vw, 950px);
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  z-index: 5;
+}
+
+.lobby-clam-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3vh, 28px) clamp(24px, 5vw, 56px);
+  transform: translateX(35px);
+}
+.lobby-bubble {
+  position: absolute;
+  border: 3px solid #ffffffcc;
+  border-radius: 50%;
+  background: #ffffff40;
+  animation: lobby-rise 3s steps(8) infinite;
+  pointer-events: none;
+}
+
+.lb1 {
+  width: 23px;
+  height: 23px;
+  left: 6%;
+  bottom: 46%;
+}
+
+.lb2 {
+  width: 16px;
+  height: 16px;
+  left: 14%;
+  bottom: 72%;
+  animation-delay: -1s;
+}
+
+.lb3 {
+  width: 26px;
+  height: 26px;
+  right: 8%;
+  bottom: 58%;
+  animation-delay: -2s;
+}
+
+.lb4 {
+  width: 15px;
+  height: 15px;
+  right: 18%;
+  bottom: 80%;
+  animation-delay: -.5s;
+}
+@keyframes lobby-rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-36px);opacity:0}}
+
+.lobby-right {
+  flex: 1 1 40%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vh, 24px);
+  text-align: center;
+  transform: translateY(25px);
+}
+
+.desc {
+  font-size: clamp(17px, 2.9vw, 25px);
+  line-height: 1.7;
+  background: #fff9;
+  border-radius: 14px;
+  padding: 12px 22px;
+}
+
+/* 게임 화면 */
+#game{grid-template-columns:1fr minmax(300px,440px);grid-template-rows:auto 1fr auto;
+  grid-template-areas:"hud hud" "stage panel" "dialog dialog";gap:10px;padding:10px}
+#hud{grid-area:hud;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#stats{width:min(300px,56vw);display:grid;gap:6px}
+.stat{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:"i n v" "b b b";align-items:center;column-gap:8px;
+  background:var(--cream);border:4px solid var(--line);border-radius:14px;padding:4px 8px;position:relative}
+.stat .ico{grid-area:i}.stat .nm{grid-area:n;font-size:clamp(14px,2.2vw,18px)}.stat .val{grid-area:v;font-weight:400;font-size:clamp(14px,2.2vw,18px)}
+.bar{grid-area:b;height:10px;background:#0003;border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#3a9ee8;transition:width .6s steps(12)}
+.stat[data-k=s] .bar i{background:#e8743a}.stat[data-k=h] .bar i{background:#4cc24a}
+.stat.low{border-color:#d33}.stat.low .bar i{background:#d33}
+.d{position:absolute;right:8px;top:-4px;font-style:normal;font-size:20px;animation:rise 1.2s steps(10) forwards;text-shadow:2px 2px 0 #fff;pointer-events:none;z-index:3}
+.d.up{color:#1a9a3a}.d.dn{color:#d22}
+@keyframes rise{to{transform:translateY(-26px);opacity:0}}
+#era{flex:1;max-width:340px;margin-left:auto;text-align:center;background:#7a4a24;color:#fff4d6;border:4px solid #4a2a10;border-radius:14px;padding:8px 10px;font-size:clamp(13px,2.2vw,18px);line-height:1.4}
+#stage{grid-area:stage;display:grid;place-items:center;min-height:0}
+#panel{grid-area:panel;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+#bubble{background:var(--cream);border:4px solid var(--line);border-radius:18px;padding:12px 14px;font-size:clamp(15px,2.4vw,19px);line-height:1.5}
+#choices{display:grid;gap:8px}
+.choice{display:block;width:100%;text-align:center;background:var(--blue);box-shadow:0 4px 0 #5b97b8,inset 0 3px 0 #fff;padding:8px 10px;font-size:clamp(14px,2.3vw,18px);line-height:1.35}
+.choice small{display:block;font-size:.85em;color:#2a5a7a;margin-top:2px}
+#dialog{grid-area:dialog;background:#2b2118e6;color:#fff4d6;border:4px solid #fff4d6;border-radius:16px;padding:10px 16px;min-height:52px;font-size:clamp(14px,2.3vw,18px);line-height:1.5}
+
+/* 엔딩 */
+#ending{align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px}
+.card{width:min(620px,100%);margin:auto;background:var(--cream);border:5px solid var(--line);border-radius:20px;padding:16px;text-align:center;display:grid;gap:12px;justify-items:center}
+.card h2{font-size:clamp(22px,4.5vw,32px);font-weight:400;background:#8a5a2c;color:#fff4d6;border-radius:12px;padding:6px 20px}
+.card p{font-size:clamp(14px,2.5vw,18px);line-height:1.6}
+.q{color:#1c3f9a;background:#fff;border:3px dashed #b9852b;border-radius:12px;padding:10px}
+#endStats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#endStats span{background:#fff;border:3px solid var(--line);border-radius:12px;padding:4px 10px;font-size:clamp(14px,2.4vw,18px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+/* 팝업 */
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:9;padding:12px}
+#modal[hidden]{display:none}
+.box{width:min(580px,100%);max-height:92vh;max-height:92dvh;overflow:auto;border:5px solid var(--line);border-radius:18px;padding:16px;
+  background:var(--bg,none) center/100% 100% no-repeat,var(--cream);display:grid;gap:10px;justify-items:center;text-align:center}
+.box h3{font-weight:400;font-size:clamp(18px,3.4vw,24px);line-height:1.4}
+.box p{font-size:clamp(14px,2.4vw,17px);line-height:1.65;text-align:left}
+.box .src{font-size:13px;color:#7a6a4a}
+.himg{width:100%;height:180px;background:#ddd;border:3px solid var(--line);display:grid;place-items:center;overflow:hidden;color:#666;font-size:14px}
+.himg img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.warn-ico{width:64px;height:64px;display:grid;place-items:center;font-size:48px}
+.warn-ico img{width:100%;height:100%}
+.box label{display:flex;gap:10px;align-items:center;font-size:17px}
+.box input[type=range]{width:200px}
+
+@media (max-width:760px){
+  #game{grid-template-columns:1fr;grid-template-rows:auto minmax(120px,1fr) auto auto;grid-template-areas:"hud" "stage" "panel" "dialog";overflow-y:auto}
+  #hud{flex-wrap:wrap}
+  #era{max-width:none;order:3;flex-basis:100%}
+  #stats{width:calc(100% - 54px)}
+  #panel{overflow:visible}
+  .clam{width:clamp(90px,20vh,150px)}
+  .gear{width:44px}
+  #title{flex-direction:column;justify-content:flex-start;gap:12px;padding:64px 16px 24px;overflow-y:auto}
+  .lobby-left,.lobby-right{flex:none;width:100%}
+  .lobby-left{margin-top:auto;gap:10px}
+  .lobby-right{margin-bottom:auto}
+  .lobby-logo{max-height:26vh}
+}
+@media (prefers-reduced-motion:reduce){.clam,.shake,.lobby-bubble{animation:none}}
+
+
+
+/* 시작 안내문과 버튼 아래로 이동 */
+#title .lobby-right {
+  transform: translateY(clamp(45px, 9vh, 90px));
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 700px) {
+  .lobby-logo {
+    width: min(90vw, 600px);
+    top: 35px;
+  }
+
+  #title .lobby-right {
+    transform: translateY(35px);
+  }
+}
+
+#endReport {
+  margin: 18px 0;
+  padding: 16px;
+  background: rgba(255, 248, 230, 0.95);
+  border: 2px solid #c8b899;
+  border-radius: 12px;
+  color: #493c2e;
+  text-align: center;
+}
+
+#endReport h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+#endReport p {
+  margin: 8px 0 14px;
+  font-size: 14px;
+}
+
+.end-choice-summary {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.end-choice-summary span {
+  padding: 8px 12px;
+  background: #eee4ce;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.end-choice-log {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.end-choice-log summary {
+  cursor: pointer;
+  padding: 10px;
+  background: #e4d6b9;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.end-choice-log ol {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-left: 30px;
+}
+
+.end-choice-log li {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 태블릿 및 노트북 화면 UI 개선 */
+@media (min-width:761px) {
+
+  /* 상황 설명 및 선택지 영역 */
+  #panel {
+    align-self: center;
+    transform: translateY(3vh);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 상황 설명 상자 */
+  #bubble {
+    padding: 18px 20px;
+    font-size: clamp(19px, 1.5vw, 26px);
+    line-height: 1.6;
+    border-radius: 20px;
+  }
+
+  /* 선택지 사이 간격 */
+  #choices {
+    gap: 12px;
+  }
+
+  /* 선택지 버튼 */
+  .choice {
+    padding: 15px 14px;
+    min-height: 76px;
+    font-size: clamp(18px, 1.4vw, 24px);
+    line-height: 1.45;
+    border-radius: 18px;
+  }
+
+  /* 수치 증감 안내 */
+  .choice small {
+    font-size: .85em;
+    margin-top: 5px;
+  }
+
+  /* 하단 갈색 대화창 */
+  #dialog {
+    min-height: 76px;
+    padding: 16px 22px;
+    font-size: clamp(20px, 1.6vw, 28px);
+    line-height: 1.5;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+}
+
+/* 노트북 및 가로로 넓은 화면 최적화 */
+@media (min-width:1100px) and (min-aspect-ratio:16/10) {
+
+  /* 상호작용 영역 */
+  #panel {
+    width: clamp(380px, 32vw, 600px);
+    justify-self: end;
+    align-self: center;
+    transform: translateY(1vh);
+  }
+
+  /* 상황 설명 상자 */
+  #bubble {
+    padding: 14px 18px;
+    font-size: clamp(18px, 1.3vw, 23px);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* 선택지 사이 간격 */
+  #choices {
+    gap: 10px;
+  }
+
+  /* 선택지 버튼 */
+  .choice {
+    padding: 10px 14px;
+    min-height: 60px;
+    font-size: clamp(17px, 1.2vw, 21px);
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* 수치 증감 안내 */
+  .choice small {
+    font-size: .8em;
+    margin-top: 4px;
+  }
+}
+/* 태블릿 및 노트북 한글 줄바꿈 개선 */
+@media (min-width:761px) {
+  #bubble,
+  #choices .choice {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+}
+
+/* 태블릿 및 노트북 첫 화면 버튼 확대 */
+@media (min-width:761px) {
+  #startBtn {
+    width: clamp(240px, 24vw, 360px);
+    min-height: 80px;
+    padding: 16px 24px;
+    font-size: clamp(24px, 2vw, 32px);
+    border-radius: 50px;
+    box-sizing: border-box;
+  }
+
+  .lobby-right {
+    gap: clamp(20px, 3.5vh, 32px);
+  }
+}
+
+/* 태블릿 및 노트북 첫 화면 안내 문구 확대 */
+@media (min-width:761px) {
+  .lobby-right .desc {
+    width: clamp(280px, 26vw, 400px);
+    font-size: clamp(26px, 2.2vw, 32px);
+    line-height: 1.7;
+    padding: 20px 24px;
+    border-radius: 18px;
+    box-sizing: border-box;
+    word-break: keep-all;
+    text-align: center;
+    margin: 0;
+  }
+}
+
+/* ========================================
+   16비트 픽셀 아트 UI 디자인
+======================================== */
+
+/* 공통 계단형 픽셀 테두리 */
+.stat,
+#era,
+#bubble,
+#dialog,
+.btn,
+.btn.big,
+#startBtn {
+  border-radius: 0;
+  clip-path: polygon(
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 4px),
+    4px calc(100% - 4px),
+    4px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+}
+
+/* 생존력, 수질, 서식지 상태창 */
+.stat {
+  background: #faf0d0;
+  box-shadow:
+    inset 0 3px 0 #fffbed,
+    inset 0 -3px 0 #c3a373,
+    inset 3px 0 0 #e5d2aa,
+    inset -3px 0 0 #c3a373;
+}
+
+/* 상태 게이지 */
+.bar {
+  border-radius: 0;
+  background: #c9b99b;
+  box-shadow: inset 0 2px 0 #0002;
+}
+
+.bar i {
+  box-shadow: inset 0 2px 0 #ffffff55;
+}
+
+/* 현재 시대: 나무 명판 */
+#era {
+  background: #765332;
+  border-color: #3c2b1c;
+  box-shadow:
+    inset 0 4px 0 #bd9661,
+    inset 0 -4px 0 #503722,
+    inset 4px 0 0 #a78859,
+    inset -4px 0 0 #503722;
+}
+
+/* 상황 설명 상자 */
+#bubble {
+  background: #faf0d0;
+  box-shadow:
+    inset 0 4px 0 #fffbed,
+    inset 0 -4px 0 #c3a373,
+    inset 4px 0 0 #e5d2aa,
+    inset -4px 0 0 #c3a373;
+}
+
+/* 일반 버튼 */
+.btn {
+  box-shadow:
+    inset 0 4px 0 #fff3b8,
+    inset 0 -5px 0 #b9852b;
+}
+
+/* 파란색 선택지 버튼 */
+.btn.blue,
+.btn.choice {
+  background: #c5dfed;
+  box-shadow:
+    inset 0 4px 0 #f1faff,
+    inset 0 -5px 0 #8db4cb,
+    inset 3px 0 0 #deeff8,
+    inset -3px 0 0 #8db4cb;
+}
+
+/* 선택지에 마우스를 올렸을 때 */
+.btn.choice:hover:not(:disabled) {
+  background: #d9edf8;
+}
+
+/* 버튼을 눌렀을 때 */
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 4px 0 #b9852b;
+}
+
+.btn.blue:active:not(:disabled),
+.btn.choice:active:not(:disabled) {
+  box-shadow: inset 0 4px 0 #729eb8;
+}
+
+/* 하단 RPG 대화창 */
+#dialog {
+  background: #3b3025;
+  border-color: #e9d4a5;
+  box-shadow:
+    inset 0 3px 0 #78654c,
+    inset 0 -3px 0 #241b13,
+    inset 3px 0 0 #78654c,
+    inset -3px 0 0 #241b13;
+}
+
+/* 로비 게임 시작 버튼 기존 디자인 복원 */
+#startBtn {
+  clip-path: none;
+  border-radius: 999px;
+  box-shadow:
+    0 5px 0 #b9852b,
+    inset 0 3px 0 #fff3b8;
+}
+
+#startBtn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b9852b;
+}
+
+/* 역사 자료 메일 수신 알림 */
+.history-mail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-family: inherit;
+  cursor: pointer;
+  color: #fff4d6;
+}
+
+.mail-envelope {
+  position: relative;
+  display: block;
+  width: clamp(100px, 14vw, 180px);
+  animation: mail-float 1.6s steps(8) infinite;
+}
+
+.mail-envelope img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* 읽지 않은 메시지 알림 */
+.mail-badge {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d83b35;
+  color: #fff;
+  border: 3px solid #742722;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* 자료 도착 안내 문구 */
+.mail-title {
+  font-size: clamp(18px, 2vw, 26px);
+  text-shadow: 2px 2px 0 #493722;
+  font-weight: bold;
+}
+
+.mail-guide {
+  font-size: clamp(14px, 1.5vw, 20px);
+  text-shadow: 2px 2px 0 #493722;
+}
+
+.history-mail:hover .mail-envelope {
+  filter: brightness(1.15);
+}
+
+.history-mail:disabled {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* 메일 아이콘 움직임 */
+@keyframes mail-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* 휴대폰 화면 */
+@media (max-width:760px) {
+  .mail-envelope {
+    width: 110px;
+  }
+
+  .mail-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+}
+
+/* 움직임 최소화 설정 */
+@media (prefers-reduced-motion:reduce) {
+  .mail-envelope {
+    animation: none;
+  }
+}
+
+/* 역사 자료 및 안내 문구 줄바꿈 개선 */
+#bubble {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+/* 하단 대화창 줄바꿈 개선 */
+#dialog {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  white-space: pre-line;
+  line-height: 1.6;
+  height: auto;
+  box-sizing: border-box;
+}
+
+/* 환경 패널티 표시 */
+.stat-value {
+  grid-area: v;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.penalty-icon {
+  display: none;
+  background: #b82e27;
+  color: #fff4d6;
+  border: 2px solid #781c17;
+  padding: 3px 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: inset 0 2px 0 #e66b60;
+}
+
+/* 환경 수치가 0%일 때 활성화 */
+.stat.penalty-active .penalty-icon {
+  display: inline-block;
+  animation: penaltyPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes penaltyPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat.penalty-active .penalty-icon {
+    animation: none;
+  }
+}
+
+/* =========================
+   시대 소개 화면
+========================= */
+
+#eraIntro {
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.era-intro-content {
+  width: min(760px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.5vh, 28px);
+}
+
+/* 재첩 말풍선 */
+.era-intro-bubble {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #3b3025;
+  border: 4px solid #e9d4a5;
+  padding: clamp(16px, 2.5vw, 30px);
+  color: #fff4d6;
+  text-align: center;
+
+  box-shadow:
+    inset 0 4px 0 #78654c,
+    inset 0 -4px 0 #241b13,
+    0 5px 0 #241b1355;
+}
+
+/* 말풍선 꼬리 */
+.era-intro-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: calc(50% - 12px);
+  width: 20px;
+  height: 20px;
+  background: #3b3025;
+  border-right: 4px solid #e9d4a5;
+  border-bottom: 4px solid #e9d4a5;
+  transform: rotate(45deg);
+}
+
+/* 챕터 번호 */
+.intro-chapter {
+  color: #e9bb65;
+  font-size: clamp(14px, 1.5vw, 20px);
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+/* 현재 시대 제목 */
+.intro-era {
+  color: #fff4d6;
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+/* 구분선 */
+.intro-divider {
+  height: 2px;
+  background: #8d7757;
+  margin: 16px 0;
+}
+
+/* 시대 소개 대사 */
+.intro-text {
+  min-height: 4.8em;
+  font-size: clamp(17px, 2vw, 25px);
+  line-height: 1.6;
+  color: #fff4d6;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 중앙 재첩 */
+.intro-clam {
+  width: clamp(130px, 18vw, 260px);
+  height: clamp(130px, 26vh, 260px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-clam img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* 이야기 시작 버튼 */
+#introNext {
+  min-width: 220px;
+  font-size: clamp(18px, 2vw, 26px);
+  padding: 14px 30px;
+  visibility: hidden;
+}
+
+/* 대화창 줄바꿈 개선 */
+#bubble,
+#dialog,
+.intro-text {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  white-space: pre-line;
+  line-height: 1.65;
+}
+
+/* 역사 자료 및 상황 설명 */
+#bubble {
+  text-wrap: balance;
+}
+
+/* 챕터 전환 페이드 효과 */
+#chapterFade {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transition: opacity 0.8s ease-in-out;
+}
+
+#chapterFade.fade-in {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ========================================
+   RPG형 재첩 말풍선 UI
+======================================== */
+
+#game {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "hud hud"
+    "stage panel";
+  gap: clamp(16px, 3vw, 40px);
+  padding: 16px;
+}
+
+/* 재첩과 말풍선 배치 */
+#stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 재첩 말풍선 외곽 */
+#clamSpeech {
+  position: relative;
+  width: min(100%, 650px);
+  min-height: 210px;
+  padding: clamp(18px, 2vw, 30px);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background: #3b3025;
+  border: 4px solid #e9d4a5;
+  color: #fff4d6;
+
+  box-shadow:
+    inset 0 4px 0 #78654c,
+    inset 0 -4px 0 #241b13,
+    inset 4px 0 0 #78654c,
+    inset -4px 0 0 #241b13;
+}
+
+/* 말풍선 꼬리 */
+#clamSpeech::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: calc(50% - 12px);
+  width: 20px;
+  height: 20px;
+  background: #3b3025;
+  border-right: 4px solid #e9d4a5;
+  border-bottom: 4px solid #e9d4a5;
+  transform: rotate(45deg);
+}
+
+/* 기존 설명창 디자인 제거 */
+#clamSpeech #bubble,
+#clamSpeech #dialog {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  clip-path: none;
+  border-radius: 0;
+  padding: 0;
+  min-height: 0;
+
+  color: #fff4d6;
+  font-size: clamp(17px, 1.6vw, 25px);
+  line-height: 1.7;
+
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+/* 챕터 번호 출력 */
+#clamSpeech[data-phase="chapter"] #bubble {
+  color: #e9bb65;
+  font-size: clamp(28px, 3.5vw, 46px);
+  text-align: center;
+  letter-spacing: 3px;
+}
+
+/* 챕터 제목 출력 */
+#clamSpeech[data-phase="title"] #bubble {
+  font-size: clamp(24px, 2.8vw, 36px);
+  text-align: center;
+}
+
+/* 기존 선택 결과 표시 */
+#clamSpeech #dialog {
+  margin-top: 12px;
+  font-size: clamp(14px, 1.2vw, 19px);
+}
+
+/* 다음 대사 안내 */
+#speechNext {
+  align-self: flex-end;
+  background: transparent;
+  border: none;
+  color: #e9bb65;
+  font-size: 14px;
+  padding: 8px 0 0;
+  cursor: pointer;
+  animation: speechBlink 1.5s infinite;
+}
+
+@keyframes speechBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* 오른쪽 상호작용 영역 */
+#game #panel {
+  width: 100%;
+  max-width: 600px;
+  min-width: 0;
+  justify-self: center;
+  align-self: center;
+  transform: none;
+  overflow: visible;
+}
+
+/* 대사 진행 중 선택지 숨김 */
+#choices.waiting {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 대사 완료 후 선택지 등장 */
+#choices.reveal {
+  animation: choicesReveal 0.6s ease-out;
+}
+
+@keyframes choicesReveal {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* hidden 속성 우선 적용 */
+#clamSpeech [hidden] {
+  display: none !important;
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 760px) {
+  #game {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "hud"
+      "stage"
+      "panel";
+    overflow-y: auto;
+    gap: 14px;
+    padding: 10px;
+  }
+
+  #clamSpeech {
+    min-height: 170px;
+    padding: 18px;
+  }
+
+  #stage {
+    gap: 18px;
+  }
+
+  #game #panel {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #speechNext,
+  #choices.reveal {
+    animation: none;
+  }
+}
+
+/* 대사 진행 중 중앙 배치 */
+@media (min-width: 761px) {
+
+  #stage {
+    position: relative;
+    left: 0;
+    transition: left 0.85s ease-in-out;
+  }
+
+  #game:has(#choices.waiting) #stage {
+    left: calc((100% + clamp(16px, 3vw, 40px)) / 2.6);
+  }
+
+  #game #panel {
+    transition: opacity 0.6s ease-in-out;
+  }
+
+  #game:has(#choices.waiting) #panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ========================================
+   RPG 선택 카드 디자인
+======================================== */
+
+#choices {
+  gap: 18px;
+  padding: 10px 6px;
+}
+
+/* 선택 카드 기본 디자인 */
+#choices .choice-card {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+
+  width: 92%;
+  min-height: 135px;
+  padding: 12px;
+
+  background: #e9f0dd;
+  border: 4px solid #506a60;
+  border-radius: 12px;
+  clip-path: none;
+
+  box-shadow:
+    inset 0 4px 0 #f9fff0,
+    inset 0 -4px 0 #a8bca3,
+    0 5px 0 #314e5066;
+
+  text-align: left;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+/* 지그재그 배치 */
+#choices .choice-card:nth-child(odd) {
+  justify-self: start;
+}
+
+#choices .choice-card:nth-child(even) {
+  justify-self: end;
+}
+
+/* 삽화 영역 */
+.choice-art {
+  width: 100%;
+  aspect-ratio: 1;
+
+  background: #91c5d5;
+  border: 3px solid #657e70;
+  border-radius: 6px;
+
+  overflow: hidden;
+}
+
+.choice-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* 선택지 내용 */
+.choice-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 선택지 번호 */
+.choice-number {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #667f72;
+}
+
+/* 선택지 설명 */
+.choice-description {
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.5;
+  color: #34453c;
+
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 구분선 */
+.choice-divider {
+  height: 2px;
+  background: #a9baaa;
+}
+
+/* 수치 변화 */
+.choice-effects {
+  font-size: clamp(12px, 1vw, 16px);
+  line-height: 1.5;
+  color: #426582;
+}
+
+/* 마우스를 올렸을 때 */
+#choices .choice-card:hover:not(:disabled) {
+  background: #f6fce9;
+
+  box-shadow:
+    inset 0 4px 0 #ffffff,
+    inset 0 -4px 0 #a8bca3,
+    0 0 16px #c7f4ff88;
+
+  transform: translateY(-4px);
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 760px) {
+  #choices .choice-card {
+    grid-template-columns: 75px minmax(0, 1fr);
+    width: 96%;
+    min-height: 110px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .choice-description {
+    font-size: 15px;
+  }
+
+  .choice-number {
+    font-size: 11px;
+  }
+}
+
+/* ========================================
+   모바일 세로 모드 최적화
+======================================== */
+
+@media (max-width: 760px) and (orientation: portrait) {
+
+  #game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "hud"
+      "stage"
+      "panel";
+
+    align-content: start;
+    gap: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  /* 상단 게이지 가로 배열 */
+  #hud {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #stats {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .stat {
+    grid-template-columns: 18px 1fr;
+    grid-template-areas:
+      "i n"
+      "v v"
+      "b b";
+
+    padding: 4px;
+    column-gap: 3px;
+    border-width: 3px;
+  }
+
+  .stat .ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat .ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .stat .nm {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .stat .val {
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .stat-value {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .penalty-icon {
+    font-size: 9px;
+    white-space: normal;
+  }
+
+  .bar {
+    height: 6px;
+  }
+
+  .gear {
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  /* 재첩과 말풍선 */
+  #stage {
+    position: relative;
+    left: 0;
+    height: auto;
+    min-height: 0;
+    gap: 18px;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  #clamSpeech {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  #clamSpeech #bubble {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  #clamSpeech #dialog {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  #clamSpeech[data-phase="chapter"] #bubble {
+    font-size: 28px;
+  }
+
+  #clamSpeech[data-phase="title"] #bubble {
+    font-size: 23px;
+  }
+
+  #stage .clam {
+    position: relative;
+    inset: auto;
+    width: 100px;
+    height: auto;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  /* 선택지 영역 */
+  #game #panel {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    transform: none;
+    box-sizing: border-box;
+  }
+
+  #choices {
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  #choices .choice-card {
+    width: 96%;
+    grid-template-columns: 52px minmax(0, 1fr);
+    min-height: 0;
+    padding: 8px;
+    gap: 8px;
+    border-width: 3px;
+    box-sizing: border-box;
+  }
+
+  .choice-content {
+    gap: 4px;
+  }
+
+  .choice-number {
+    font-size: 9px;
+  }
+
+  .choice-description {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .choice-effects {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .choice-divider {
+    height: 1px;
+  }
+
+  /* 대사 진행 중 중앙 배치 */
+  #game:has(#choices.waiting) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  #game:has(#choices.waiting) #panel {
+    display: none;
+  }
+
+  #game:has(#choices.waiting) #stage {
+    left: 0;
+    justify-content: center;
+  }
+
+  #game:has(#choices.waiting) .clam {
+    width: 140px;
+  }
+}
+
+/* ========================================
+   모바일 가로 모드 최적화
+======================================== */
+
+@media (orientation: landscape) and (max-height: 600px) {
+
+  #game {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    grid-template-rows: auto minmax(0, 1fr);
+
+    grid-template-areas:
+      "hud hud"
+      "stage panel";
+
+    gap: 8px 16px;
+    padding: 8px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  /* 게이지 가로 배치 */
+  #hud {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  #stats {
+    width: min(75%, 550px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .stat {
+    grid-template-columns: 18px 1fr auto;
+    column-gap: 4px;
+    padding: 3px 5px;
+    border-width: 3px;
+  }
+
+  .stat .ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat .ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .stat .nm,
+  .stat .val {
+    font-size: 12px;
+  }
+
+  .penalty-icon {
+    font-size: 9px;
+  }
+
+  .bar {
+    height: 5px;
+  }
+
+  .gear {
+    width: 30px;
+    margin-left: auto;
+  }
+
+  /* 말풍선 및 재첩 */
+  #stage {
+    gap: 14px;
+    min-height: 0;
+    justify-content: center;
+  }
+
+  #clamSpeech {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  #clamSpeech #bubble {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  #clamSpeech #dialog {
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  #clamSpeech[data-phase="chapter"] #bubble {
+    font-size: 26px;
+  }
+
+  #clamSpeech[data-phase="title"] #bubble {
+    font-size: 20px;
+  }
+
+  #stage .clam {
+    position: relative;
+    inset: auto;
+    width: clamp(65px, 22vh, 110px);
+    height: auto;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  /* 선택 카드 압축 */
+  #game #panel {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    transform: none;
+  }
+
+  #choices {
+    gap: 6px;
+    padding: 2px 0;
+  }
+
+  #choices .choice-card {
+    width: 95%;
+    grid-template-columns: 44px minmax(0, 1fr);
+    min-height: 0;
+    gap: 6px;
+    padding: 6px;
+    border-width: 3px;
+    box-sizing: border-box;
+  }
+
+  .choice-content {
+    gap: 3px;
+  }
+
+  .choice-number {
+    font-size: 9px;
+  }
+
+  .choice-description {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .choice-effects {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .choice-divider {
+    height: 1px;
+  }
+
+  /* 대사 진행 중 중앙 이동 */
+  #game:has(#choices.waiting) #stage {
+    left: calc((100% + 16px) / 2);
+  }
+
+  #game:has(#choices.waiting) #panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ========================================
+   모바일 세로 화면 여백 재배치
+======================================== */
+
+@media (max-width: 760px) and (orientation: portrait) {
+
+  /* 화면 전체 높이 활용 */
+  #game {
+    grid-template-rows: auto minmax(auto, 1fr) auto;
+    align-content: stretch;
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+
+  /* 말풍선과 재첩 간격 확대 */
+  #stage {
+    justify-content: center;
+    gap: clamp(20px, 4vh, 36px);
+    padding: 12px 0;
+  }
+
+  /* 재첩 크기 확대 */
+  #stage .clam {
+    width: clamp(110px, 18vh, 150px);
+  }
+
+  /* 말풍선 내부 여백 */
+  #clamSpeech {
+    padding: 16px;
+  }
+
+  /* 선택지를 하단에 배치 */
+  #game #panel {
+    align-self: end;
+  }
+
+  /* 선택 카드 간격 확대 */
+  #choices {
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  #choices .choice-card {
+    min-height: 86px;
+    padding: 10px;
+  }
+
+  /* 대사 진행 중에는 중앙 배치 유지 */
+  #game:has(#choices.waiting) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  #game:has(#choices.waiting) #stage {
+    justify-content: center;
+  }
+
+  #game:has(#choices.waiting) .clam {
+    width: 140px;
+  }
+}
+
+/* 선택지 수치 아이콘 디자인 */
+
+.choice-effects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.effect-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 5px 4px;
+  border-radius: 5px;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+
+.effect-chip img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.effect-chip b {
+  font-weight: bold;
+}
+
+/* 증가 */
+.effect-chip.positive {
+  background: #d0e5c2;
+  color: #36713b;
+}
+
+/* 감소 */
+.effect-chip.negative {
+  background: #f2d1c8;
+  color: #b73b32;
+}
+
+/* 변화 없음 */
+.effect-chip.neutral {
+  background: #dce0d7;
+  color: #777d73;
+}
+
+/* 모바일 대응 */
+@media (max-width: 760px), (max-height: 600px) {
+
+  .choice-effects {
+    gap: 4px;
+  }
+
+  .effect-chip {
+    padding: 3px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .effect-chip img {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* ========================================
+   삽화 없는 선택 카드 디자인
+======================================== */
+
+#choices .choice-card {
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+}
+
+/* 카드 전체 너비 활용 */
+#choices .choice-content {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 선택지 설명 */
+#choices .choice-description {
+  width: 100%;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 수치 아이콘 영역 */
+#choices .choice-effects {
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 기존 삽화 영역 완전히 숨김 */
+#choices .choice-art {
+  display: none;
+}
+
+/* ========================================
+   선택 카드 등장 및 움직임 효과
+======================================== */
+
+#choices.reveal .choice-card {
+  animation:
+    cardAppear 0.4s ease-out both,
+    cardFloat 3.5s ease-in-out infinite;
+}
+
+/* 선택 카드 동시 등장 */
+#choices.reveal .choice-card:nth-child(1),
+#choices.reveal .choice-card:nth-child(2),
+#choices.reveal .choice-card:nth-child(3) {
+  animation-delay: 0s, 0.4s;
+}
+
+/* 아래에서 위로 등장 */
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* 물속에 떠 있는 움직임 */
+@keyframes cardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* 기존 선택지 전체 등장 효과 제거 */
+#choices.reveal:has(.choice-card) {
+  animation: none;
+}
+
+/* 마우스를 올리면 움직임 정지 */
+#choices .choice-card:hover:not(:disabled) {
+  animation-play-state: running, paused;
+}
+
+/* ========================================
+   선택 완료 효과
+======================================== */
+
+#choices .choice-card {
+  transition:
+    opacity 0.65s ease,
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* 선택한 카드 */
+#choices .choice-card.selected {
+  animation: none;
+  opacity: 1;
+
+  background: #fff4cf;
+  border-color: #d8b653;
+
+  box-shadow:
+    inset 0 4px 0 #fffbe9,
+    inset 0 -4px 0 #d8b653,
+    0 0 18px #ffe49c,
+    0 0 32px #ffe49c66;
+
+  transform: scale(1.025);
+  pointer-events: none;
+}
+
+/* 선택하지 않은 카드 */
+#choices .choice-card.unselected {
+  animation: none;
+  opacity: 0.35;
+  transform: none;
+  pointer-events: none;
+}
+
+/* ========================================
+   선택 카드 주변 물방울 효과
+======================================== */
+
+#game #panel {
+  position: relative;
+  isolation: isolate;
+}
+
+#choices {
+  position: relative;
+  z-index: 1;
+}
+
+#game #panel::before,
+#game #panel::after {
+  content: '';
+  position: absolute;
+
+  width: 14px;
+  height: 14px;
+
+  border: 2px solid #e0faffaa;
+  border-radius: 50%;
+  background: #c8f4ff22;
+
+  box-shadow:
+    inset 2px 2px 0 #ffffff55,
+    30px 60px 0 -3px #d8f8ff55,
+    -25px 110px 0 -2px #d8f8ff44,
+    15px 180px 0 -4px #d8f8ff66;
+
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  opacity: 0;
+}
+
+/* 왼쪽 물방울 */
+#game #panel:has(.choice-card):has(#choices.reveal)::before {
+  left: -8px;
+  animation: choiceBubbleRise 5s linear infinite;
+}
+
+/* 오른쪽 물방울 */
+#game #panel:has(.choice-card):has(#choices.reveal)::after {
+  right: 0;
+  animation: choiceBubbleRise 6s linear infinite;
+  animation-delay: -2.5s;
+}
+
+@keyframes choiceBubbleRise {
+  0% {
+    bottom: 0;
+    opacity: 0;
+    transform: translateX(0) scale(0.7);
+  }
+
+  20% {
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: translateX(8px) scale(1);
+  }
+
+  80% {
+    opacity: 0.6;
+  }
+
+  100% {
+    bottom: 100%;
+    opacity: 0;
+    transform: translateX(-5px) scale(1.1);
+  }
+}
+
+/* 모바일 물방울 크기 조정 */
+@media (max-width: 760px),
+       (max-height: 600px) {
+
+  #game #panel::before,
+  #game #panel::after {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* 움직임 최소화 설정 대응 */
+@media (prefers-reduced-motion: reduce) {
+
+  #choices.reveal .choice-card,
+  #game #panel::before,
+  #game #panel::after {
+    animation: none;
+  }
+}
+
+/* 선택 결과 말풍선 줄바꿈 */
+
+#dialog {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.7;
+}
+
+/* ========================================
+   보너스 퀴즈 보물상자 이벤트
+======================================== */
+
+#quizIntroPopup {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.65);
+
+  animation: bonusFadeIn 0.5s ease both;
+  transition: opacity 0.4s ease;
+
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+.bonus-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: min(600px, 90vw);
+  text-align: center;
+  gap: 18px;
+}
+
+/* 보너스 퀴즈 제목 */
+
+.bonus-heading {
+  color: #ffe09a;
+  font-size: clamp(32px, 5vw, 64px);
+  letter-spacing: 5px;
+
+  text-shadow:
+    3px 3px 0 #65451d,
+    0 0 25px #ffc65c88;
+}
+
+/* 안내 문구 */
+
+.bonus-subtitle {
+  color: #fff4d6;
+  font-size: clamp(16px, 2vw, 25px);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 보물상자 버튼 */
+
+.treasure-button {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: clamp(180px, 30vw, 340px);
+  aspect-ratio: 1;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+
+  animation: treasureFloat 3s ease-in-out infinite;
+}
+
+.treasure-image {
+  position: relative;
+  z-index: 2;
+
+  width: 85%;
+  height: 85%;
+
+  object-fit: contain;
+  image-rendering: pixelated;
+
+  filter: drop-shadow(0 0 15px #ffd67588);
+
+  transition: transform 0.3s ease;
+}
+
+.treasure-button:hover:not(:disabled)
+.treasure-image {
+  transform: scale(1.08);
+}
+
+/* 보물상자 뒤 황금빛 */
+
+.treasure-glow {
+  position: absolute;
+  inset: 0;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    #ffe5a277 0%,
+    #ffcf5944 35%,
+    transparent 72%
+  );
+
+  animation: treasureGlow 2.5s ease-in-out infinite;
+}
+
+/* 황금색 반짝임 */
+
+.treasure-star {
+  position: absolute;
+  z-index: 3;
+
+  color: #ffe5a0;
+  font-size: 28px;
+
+  text-shadow: 0 0 12px #ffce66;
+
+  pointer-events: none;
+
+  animation: treasureTwinkle 1.8s ease-in-out infinite;
+}
+
+.star1 {
+  top: 10%;
+  left: 12%;
+}
+
+.star2 {
+  top: 20%;
+  right: 5%;
+  animation-delay: 0.3s;
+}
+
+.star3 {
+  bottom: 20%;
+  left: 5%;
+  animation-delay: 0.7s;
+}
+
+.star4 {
+  bottom: 10%;
+  right: 10%;
+  animation-delay: 1s;
+}
+
+.star5 {
+  top: 0;
+  right: 30%;
+  animation-delay: 0.5s;
+}
+
+.star6 {
+  bottom: 5%;
+  left: 35%;
+  animation-delay: 1.3s;
+}
+
+/* 터치 안내 */
+
+.treasure-guide {
+  color: #ffe09a;
+  font-size: clamp(15px, 1.8vw, 22px);
+
+  animation: treasureGuide 1.8s ease-in-out infinite;
+}
+
+/* 보물상자 개봉 */
+
+#quizIntroPopup.opening .treasure-button {
+  animation: none;
+}
+
+#quizIntroPopup.opening .treasure-image {
+  animation: treasureOpen 0.8s ease both;
+}
+
+#quizIntroPopup.opening .treasure-glow {
+  animation: treasureBurst 0.9s ease-out both;
+}
+
+#quizIntroPopup.opening .treasure-guide {
+  visibility: hidden;
+}
+
+#quizIntroPopup.closing {
+  opacity: 0;
+}
+
+/* 애니메이션 */
+
+@keyframes bonusFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes treasureFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes treasureGlow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes treasureTwinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.5);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes treasureGuide {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes treasureOpen {
+  0% {
+    transform: scale(0.95);
+  }
+
+  45% {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 30px #ffe18a);
+  }
+
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes treasureBurst {
+  from {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(1.3);
+    opacity: 0.5;
+  }
+}
+
+/* 모바일 가로 화면 대응 */
+
+@media (orientation: landscape)
+       and (max-height: 600px) {
+
+  .bonus-intro {
+    gap: 8px;
+  }
+
+  .bonus-heading {
+    font-size: 30px;
+  }
+
+  .bonus-subtitle {
+    font-size: 14px;
+  }
+
+  .treasure-button {
+    width: min(180px, 43vh);
+  }
+
+  .treasure-guide {
+    font-size: 13px;
+  }
+}
+
+/* 움직임 최소화 설정 대응 */
+
+@media (prefers-reduced-motion: reduce) {
+  #quizIntroPopup,
+  .treasure-button,
+  .treasure-glow,
+  .treasure-star,
+  .treasure-guide,
+  #quizIntroPopup.opening .treasure-image,
+  #quizIntroPopup.opening .treasure-glow {
+    animation: none;
+  }
+}
+
+/* ========================================
+   보너스 퀴즈 문제 화면
+======================================== */
+
+.quiz-heading {
+  color: #edc775;
+  font-size: clamp(18px, 2vw, 30px);
+  letter-spacing: 2px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #a38e6c;
+}
+
+.quiz-question {
+  color: #fff4d6;
+  font-size: clamp(16px, 1.6vw, 24px);
+  line-height: 1.7;
+  padding: 16px 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+/* 보상 및 감점 */
+
+.quiz-rewards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.quiz-reward {
+  padding: 12px 8px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.quiz-reward.positive {
+  background: #46553a;
+  color: #bde39e;
+}
+
+.quiz-reward.negative {
+  background: #593a30;
+  color: #f4a59a;
+}
+
+.quiz-reward-label {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.quiz-reward-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.quiz-reward-value img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.quiz-reward-value b {
+  font-size: 23px;
+  margin-left: 5px;
+}
+
+/* 정답 입력 카드 */
+
+.quiz-answer-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: #e9efdf;
+  border: 3px solid #61776a;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 28px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  box-shadow:
+    0 6px 0 #435b50,
+    inset 0 3px 0 #ffffffaa;
+
+  animation: quizCardAppear 0.45s ease both;
+}
+
+.quiz-answer-card[hidden],
+.quiz-rewards[hidden] {
+  display: none;
+}
+
+.quiz-answer-label {
+  color: #61776a;
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+.quiz-answer-title {
+  color: #34453c;
+  font-size: clamp(18px, 1.8vw, 26px);
+  word-break: keep-all;
+}
+
+#quizAnswer {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fffdf2;
+  border: 3px solid #a0ae95;
+  border-radius: 8px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: clamp(16px, 1.6vw, 22px);
+  color: #34453c;
+  outline: none;
+}
+
+#quizAnswer:focus {
+  border-color: #c5a052;
+  box-shadow: 0 0 10px #e9ce8066;
+}
+
+#quizInputGuide {
+  color: #a74739;
+  font-size: 14px;
+}
+
+#quizInputGuide:empty {
+  display: none;
+}
+
+#quizSubmit,
+.quiz-next {
+  width: 100%;
+  background: #e9ce80;
+  color: #594525;
+  border: 3px solid #a88a48;
+  border-radius: 8px;
+  clip-path: none;
+  padding: 14px;
+  font-size: clamp(16px, 1.6vw, 22px);
+  box-shadow: inset 0 3px 0 #fff1b6,
+              0 4px 0 #a88a48;
+}
+
+/* 정답 및 오답 결과 */
+
+.quiz-result {
+  font-size: clamp(25px, 3vw, 42px);
+  letter-spacing: 3px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.quiz-result.correct {
+  color: #ffda83;
+  text-shadow: 0 0 15px #ffd67566;
+}
+
+.quiz-result.incorrect {
+  color: #f4a59a;
+}
+
+.quiz-result-text {
+  color: #fff4d6;
+  font-size: clamp(18px, 2vw, 26px);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 화면 전체 황금빛 및 붉은빛 */
+
+.quiz-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  animation: quizFlash 0.8s ease-out both;
+}
+
+.quiz-flash.correct {
+  background: radial-gradient(
+    ellipse,
+    transparent 25%,
+    #ffd67588 100%
+  );
+}
+
+.quiz-flash.incorrect {
+  background: radial-gradient(
+    ellipse,
+    transparent 25%,
+    #d94c4c88 100%
+  );
+}
+
+@keyframes quizFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes quizCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 모바일 세로 화면 */
+
+@media (max-width: 760px) {
+  .quiz-answer-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .quiz-reward-value img {
+    width: 17px;
+    height: 17px;
+  }
+
+  .quiz-reward-value b {
+    font-size: 18px;
+  }
+
+  .quiz-question {
+    padding: 10px 0;
+  }
+}
+
+/* 모바일 가로 화면 */
+
+@media (orientation: landscape)
+       and (max-height: 600px) {
+
+  .quiz-answer-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .quiz-heading {
+    font-size: 16px;
+    padding-bottom: 6px;
+  }
+
+  .quiz-question {
+    font-size: 14px;
+    padding: 8px 0;
+    line-height: 1.5;
+  }
+
+  .quiz-reward {
+    padding: 6px;
+  }
+
+  .quiz-reward-value img {
+    width: 15px;
+    height: 15px;
+  }
+
+  .quiz-reward-value b {
+    font-size: 16px;
+  }
+
+  #quizAnswer,
+  #quizSubmit {
+    padding: 8px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-flash,
+  .quiz-answer-card {
+    animation: none;
+  }
+
+  .quiz-flash {
+    display: none;
+  }
+}
+
+/* 보너스 퀴즈 말풍선 여백 최적화 */
+
+.quiz-heading {
+  padding-bottom: 10px;
+  margin-bottom: 0;
+}
+
+.quiz-question {
+  padding: 12px 0;
+  line-height: 1.55;
+}
+
+.quiz-rewards {
+  margin-top: 4px;
+  gap: 8px;
+}
+
+.quiz-reward {
+  padding: 8px 6px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.quiz-reward-label {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.quiz-reward-value {
+  gap: 5px;
+}
+
+.quiz-reward-value img {
+  width: 18px;
+  height: 18px;
+}
+
+.quiz-reward-value b {
+  font-size: 20px;
+  margin-left: 3px;
+}
+
+/* ==============================
+   개인 생태환경 기록장
+   ============================== */
+
+#ecoJournal {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+#ecoJournal.active {
+  display: flex;
+}
+
+.journal-card {
+  width: min(820px, 92vw);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #faf2d8;
+  border: 4px solid #62472c;
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 40px);
+  color: #62472c;
+  box-shadow: 0 8px 0 #0004;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.journal-label {
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: #a38a58;
+  margin-bottom: 10px;
+}
+
+.journal-title {
+  font-size: clamp(26px, 3vw, 38px);
+  margin: 0 0 20px;
+  color: #62472c;
+}
+
+.journal-divider {
+  height: 2px;
+  background: #c9b58c;
+  margin: 18px 0;
+}
+
+.journal-question {
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.6;
+  margin: 20px 0 12px;
+  color: #62472c;
+}
+
+.journal-guide {
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.6;
+  color: #8a795c;
+  margin-bottom: 24px;
+}
+
+/* 개인 메모 작성 공간 */
+
+#journalMemo {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 32vh, 340px);
+  min-height: 140px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 20px;
+
+  background-color: #fffdf2;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    #e5dcc5 31px,
+    #e5dcc5 32px
+  );
+  background-origin: content-box;
+  background-clip: content-box;
+
+  border: 2px solid #b9a784;
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 32px;
+  color: #4c4030;
+  outline: none;
+}
+
+#journalMemo:focus {
+  border-color: #b49143;
+  box-shadow: 0 0 0 3px #d9c18a44;
+}
+
+#journalMemo::placeholder {
+  color: #a99b82;
+}
+
+.journal-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #8a795c;
+}
+
+.journal-private {
+  font-size: 14px;
+  color: #8a795c;
+  line-height: 1.5;
+  margin: 20px 0;
+}
+
+.journal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.journal-buttons .btn {
+  font-size: clamp(15px, 1.5vw, 20px);
+  padding: 12px 22px;
+}
+
+/* 휴대폰 세로 화면 */
+
+@media (max-width: 760px) {
+  #ecoJournal {
+    padding: 14px;
+  }
+
+  .journal-card {
+    width: 100%;
+    padding: 20px 16px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .journal-label {
+    font-size: 12px;
+    letter-spacing: 3px;
+  }
+
+  .journal-title {
+    font-size: 26px;
+  }
+
+  .journal-question {
+    font-size: 20px;
+  }
+
+  #journalMemo {
+    height: 30vh;
+    min-height: 160px;
+    padding: 14px;
+    font-size: 16px;
+  }
+
+  .journal-buttons {
+    gap: 8px;
+  }
+
+  .journal-buttons .btn {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    padding: 12px 8px;
+  }
+}
+
+/* 휴대폰 가로 화면 */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #ecoJournal {
+    padding: 10px;
+  }
+
+  .journal-card {
+    padding: 16px 24px;
+  }
+
+  .journal-title {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .journal-question {
+    font-size: 18px;
+    margin: 10px 0;
+  }
+
+  .journal-guide {
+    margin-bottom: 12px;
+  }
+
+  #journalMemo {
+    min-height: 120px;
+    height: 35vh;
+  }
+}
+
+/* 개인 기록 저장 버튼 */
+
+#journalSave {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px;
+
+  background: #e9ce80;
+  color: #62472c;
+  border: 3px solid #a88a48;
+  border-radius: 10px;
+  clip-path: none;
+
+  font-size: clamp(18px, 2vw, 24px);
+
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+/* 저장 완료 상태 */
+
+#journalSave.saved {
+  background: #c8dfb5;
+  color: #416b35;
+  border-color: #789963;
+
+  box-shadow:
+    inset 0 3px 0 #e8f4db,
+    0 4px 0 #789963;
+
+  animation: journalSaved 0.5s ease;
+}
+
+#journalComplete {
+  margin-top: 16px;
+  color: #597348;
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+@keyframes journalSaved {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+/* 휴대폰 세로 화면 재첩 중앙 정렬 */
+@media (max-width: 760px) and (orientation: portrait) {
+  #title .lobby-clam-wrap {
+    transform: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ========================================
+   모바일 세로 화면 말풍선 겹침 방지
+======================================== */
+
+@media (max-width: 760px) and (orientation: portrait) {
+
+  /* 화면 높이에 따른 강제 압축 방지 */
+  #game {
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* 상단 능력치 영역 */
+  #game #hud {
+    min-height: min-content;
+    position: relative;
+  }
+
+  /* 재첩과 말풍선 영역 */
+  #game #stage {
+    height: auto;
+    min-height: min-content;
+    padding: 12px 0;
+    gap: 24px;
+    overflow: visible;
+  }
+
+  /* 말풍선 높이 자동 확장 */
+  #clamSpeech {
+    height: auto;
+    max-height: none;
+    min-height: 100px;
+    flex-shrink: 0;
+    justify-content: flex-start;
+    padding: 16px;
+  }
+
+  /* 상황 설명과 대사 압축 방지 */
+  #clamSpeech #bubble,
+  #clamSpeech #dialog {
+    position: static;
+    display: block;
+    height: auto;
+    max-height: none;
+    flex-shrink: 0;
+    overflow: visible;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* 상황 설명과 재첩 대사 분리 */
+  #clamSpeech #dialog:not(:empty) {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #a38e6c;
+  }
+
+  #clamSpeech #dialog:empty {
+    display: none;
+  }
+
+  /* 대사 진행 중에도 충분한 높이 확보 */
+  #game:has(#choices.waiting) {
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  /* 다음 대사 안내 압축 방지 */
+  #speechNext {
+    flex-shrink: 0;
+  }
+}
+
+/* ========================================
+   크기가 작은 휴대폰 추가 대응
+======================================== */
+
+@media (max-width: 375px) and (orientation: portrait),
+       (max-width: 760px) and (max-height: 700px)
+       and (orientation: portrait) {
+
+  #game {
+    gap: 10px;
+    padding: 8px 8px 20px;
+  }
+
+  #game #stage {
+    gap: 18px;
+    padding: 8px 0;
+  }
+
+  #clamSpeech {
+    padding: 12px;
+    min-height: 80px;
+  }
+
+  #clamSpeech #bubble {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  #clamSpeech #dialog {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  #game #stage .clam {
+    width: clamp(80px, 15vh, 110px);
+  }
+
+  #choices {
+    gap: 8px;
+  }
+
+  #choices .choice-card {
+    min-height: 0;
+    padding: 8px;
+  }
+}

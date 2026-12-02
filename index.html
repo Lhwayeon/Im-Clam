@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내가 재첩이라면? - 강의 역사 속 생존기</title>
+<!-- 폰트 파일(assets/fonts/pixel-korean.ttf)이 없을 때 쓰는 대체 한글 픽셀 폰트 (Galmuri, 인터넷 연결 필요) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="preload" href="./assets/fonts/Moneygraphy-Pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 시작 화면 (좌우 2단) -->
+  <section id="title" class="screen bg active">
+    <button class="gear" data-act="settings" aria-label="설정"><img class="gear-img" src="assets/ui/settings-icon.png" alt="" onerror="this.parentNode.classList.add('gear-fallback');this.remove()"></button>
+
+    <div class="lobby-left">
+      <img class="lobby-logo" src="assets/ui/title-logo.png" alt="내가 재첩이라면? 강의 역사 속 생존기">
+      <div class="lobby-clam-wrap">
+        <span class="lobby-bubble lb1"></span><span class="lobby-bubble lb2"></span><span class="lobby-bubble lb3"></span><span class="lobby-bubble lb4"></span>
+        <div id="titleClam" class="clam"></div>
+      </div>
+    </div>
+
+    <div class="lobby-right">
+      <p class="desc">역사의 변화 속,<br>작은 재첩의 생존기!<br>지금 시작해 볼까요?</p>
+      <button id="startBtn" class="btn big">게임 시작 ▶</button>
+    </div>
+  </section>
+
+  <!-- 게임 화면 -->
+  <!-- 시대 소개 화면 -->
+<section id="eraIntro" class="screen bg">
+
+  <div class="era-intro-content">
+
+    <div class="era-intro-bubble">
+
+      <div id="introChapter" class="intro-chapter">
+        CHAPTER 01
+      </div>
+
+      <div id="introEra" class="intro-era">
+        산업화 이전의 낙동강
+      </div>
+
+      <div class="intro-divider"></div>
+
+      <div id="introText" class="intro-text"></div>
+
+    </div>
+
+    <div id="introClam" class="intro-clam"></div>
+
+    <button id="introNext" class="btn big">
+      이야기 시작하기 ▶
+    </button>
+
+  </div>
+
+</section>
+
+  <section id="game" class="screen bg">
+    <div id="hud">
+      <div id="stats">
+  <div class="stat" data-k="s">
+    <span class="ico"></span>
+    <span class="nm">생존력</span>
+    <b class="val">80%</b>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <div class="stat" data-k="w">
+    <span class="ico"></span>
+    <span class="nm">수질</span>
+    <div class="stat-value">
+      <span class="penalty-icon">⚠ 생존력 -3</span>
+      <b class="val">70%</b>
+    </div>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <div class="stat" data-k="h">
+    <span class="ico"></span>
+    <span class="nm">서식지</span>
+    <div class="stat-value">
+      <span class="penalty-icon">⚠ 생존력 -3</span>
+      <b class="val">70%</b>
+    </div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+            <button class="gear" data-act="settings" aria-label="설정">
+        <img class="gear-img"
+          src="assets/ui/settings-icon.png"
+          alt=""
+          onerror="this.parentNode.classList.add('gear-fallback');this.remove()">
+      </button>
+    </div>
+
+    <!-- 재첩 및 말풍선 영역 -->
+    <div id="stage">
+
+      <div id="clamSpeech">
+
+        <div id="era" hidden></div>
+
+        <div id="bubble"></div>
+
+        <div id="dialog"></div>
+
+        <button id="speechNext" type="button" hidden>
+          터치하여 계속 ▲
+        </button>
+
+      </div>
+
+      <div id="clam" class="clam"></div>
+
+    </div>
+
+    <!-- 오른쪽 상호작용 영역 -->
+    <aside id="panel">
+      <div id="choices"></div>
+    </aside>
+
+  </section>
+
+  
+<!-- 엔딩 화면 -->
+<section id="ending" class="screen bg">
+
+    <button class="gear" data-act="settings" aria-label="설정">
+        <img class="gear-img"
+             src="assets/ui/settings-icon.png"
+             alt=""
+             onerror="this.parentNode.classList.add('gear-fallback');this.remove()">
+    </button>
+
+    <div class="card">
+      <h2 id="endTitle"></h2>
+      <div id="endClam" class="clam"></div>
+      <p id="endDesc"></p>
+      <div id="endStats"></div>
+      <p id="endQ" class="q"></p>
+      <div class="row">
+        <button id="retryBtn" class="btn">다시하기 ↻</button>
+        <button id="moreBtn" class="btn blue">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 개인 생태환경 기록장 -->
+<section id="ecoJournal" class="screen bg">
+
+  <div class="journal-card">
+
+    <div class="journal-label">
+      MY ECO JOURNAL
+    </div>
+
+    <h2 class="journal-title">
+      나의 생태환경 기록장
+    </h2>
+
+    <div class="journal-divider"></div>
+
+    <h3 class="journal-question">
+      인간과 비인간의 공존을 위한
+      <br>생태환경적 대안은 어떤 것이 있을까요?
+    </h3>
+
+    <p class="journal-guide">
+      재첩으로 살아온 경험을 떠올리며
+      나의 생각을 자유롭게 기록해 보세요.
+    </p>
+
+    <textarea
+      id="journalMemo"
+      placeholder="나의 생각을 자유롭게 작성해 보세요..."
+      spellcheck="false"
+    ></textarea>
+
+    <div class="journal-info">
+      <span id="journalSaveStatus">나만의 기록장</span>
+      <span id="journalCount">0자</span>
+    </div>
+
+    <button id="journalSave" class="btn journal-save">
+  💾 내 기록 저장하기
+</button>
+
+<div id="journalComplete" hidden>
+  나의 생각이 기록장에 저장되었어요!<br>
+  작성한 내용을 바탕으로 친구들과
+  이야기를 나누어 보세요.
+</div>
+
+    <p class="journal-private">
+      🔒 작성한 내용은 다른 사람에게 보이지 않아요.
+    </p>
+
+    <div class="journal-buttons">
+      <button id="journalBack" class="btn">
+        ◀ 엔딩 다시 보기
+      </button>
+
+      <button id="journalCopy" class="btn blue">
+        기록 복사
+      </button>
+    </div>
+
+  </div>
+
+</section>
+
+  <!-- 공용 팝업 -->
+  <div id="modal" hidden><div id="box" class="box"></div></div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
