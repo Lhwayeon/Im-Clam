@@ -232,20 +232,20 @@
 
 <script type="module">
   import {
-  auth,
-  db,
-  loginStudent,
-  saveEnding,
-  shareJournal
-} from "./firebase-config.js";
+    auth,
+    db,
+    loginStudent,
+    saveEnding,
+    shareJournal
+  } from "./firebase-config.js";
 
   window.clamFirebase = {
-  auth,
-  db,
-  loginStudent,
-  saveEnding,
-  shareJournal
-};
+    auth,
+    db,
+    loginStudent,
+    saveEnding,
+    shareJournal
+  };
 
   loginStudent()
     .then(user => {
