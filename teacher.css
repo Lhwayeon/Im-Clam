@@ -1,0 +1,1686 @@
+
+/* ========================================
+   내가 재첩이라면?
+   교사용 실시간 학급 현황판
+======================================== */
+
+@font-face {
+  font-family: PixelKR;
+  src: url("assets/fonts/Moneygraphy-Pixel.ttf")
+       format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --font: PixelKR, "Malgun Gothic", sans-serif;
+
+  --ink: #493722;
+  --line: #62472c;
+  --cream: #faf2d8;
+  --paper: #fff9e8;
+  --wood: #765332;
+  --gold: #e9ce80;
+  --blue: #c5dfed;
+  --green: #71996b;
+  --red: #a74739;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+
+  background:
+    linear-gradient(
+      rgba(22, 47, 51, 0.25),
+      rgba(22, 47, 51, 0.35)
+    ),
+    url("assets/backgrounds/title-bg.png")
+    center / cover fixed no-repeat;
+
+  background-color: #789da9;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+img {
+  image-rendering: pixelated;
+  max-width: 100%;
+}
+
+/* ========================================
+   교사 로그인 화면
+======================================== */
+
+#loginScreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.login-card {
+  width: min(480px, 100%);
+  padding: 24px 32px;
+
+  background: var(--cream);
+  border: 4px solid var(--line);
+  border-radius: 18px;
+
+  box-shadow:
+    inset 0 4px 0 #fffbe9,
+    inset 0 -4px 0 #c9b58c,
+    0 8px 0 #49372255;
+
+  text-align: center;
+}
+
+.login-logo {
+  display: block;
+  width: 100%;
+  max-height: 130px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.login-clam {
+  display: block;
+  width: 105px;
+  height: 105px;
+  object-fit: contain;
+  margin: 8px auto;
+
+  animation: clamBob 2.5s steps(5) infinite;
+}
+
+@keyframes clamBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.login-card h2 {
+  font-size: 25px;
+  margin: 6px 0 10px;
+}
+
+.login-guide {
+  font-size: 15px;
+  color: #8a795c;
+  margin-bottom: 20px;
+}
+
+#loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+#loginForm label {
+  font-size: 16px;
+}
+
+#loginForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+
+  background: #fffdf5;
+  border: 2px solid #cbb58c;
+  border-radius: 8px;
+
+  color: var(--ink);
+  font-size: 16px;
+  outline: none;
+}
+
+#loginForm input:focus {
+  border-color: #b49143;
+  box-shadow: 0 0 0 3px #e9ce8044;
+}
+
+#loginBtn {
+  margin-top: 10px;
+  padding: 12px;
+
+  background: var(--gold);
+  border: 3px solid #a88a48;
+  border-radius: 8px;
+
+  font-size: 20px;
+  color: var(--ink);
+
+  box-shadow:
+    inset 0 3px 0 #fff1b6,
+    0 4px 0 #a88a48;
+}
+
+#loginBtn:hover {
+  background: #f4dda0;
+}
+
+#loginError {
+  color: var(--red);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+
+#loginError:empty {
+  display: none;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 18px;
+  color: #8a795c;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* ========================================
+   교사용 현황판 전체 레이아웃
+======================================== */
+
+#dashboard {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(300px, 0.65fr);
+
+  grid-template-rows:
+    auto
+    minmax(0, 1fr)
+    auto;
+
+  grid-template-areas:
+    "header summary"
+    "content content"
+    "footer footer";
+
+  gap: clamp(10px, 1.5vh, 20px);
+  padding: clamp(12px, 2vw, 30px);
+
+  overflow: hidden;
+}
+
+/* ========================================
+   상단 게임 제목 및 캐릭터
+======================================== */
+
+.dashboard-header {
+  grid-area: header;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  gap: 8px;
+}
+
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-clam {
+  width: clamp(65px, 7vw, 115px);
+  aspect-ratio: 1;
+  object-fit: contain;
+
+  flex-shrink: 0;
+
+  animation: clamBob 2.5s steps(5) infinite;
+}
+
+.dashboard-brand > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-brand h1 {
+  font-size: 0;
+
+  width: min(100%, 440px);
+  height: clamp(65px, 11vh, 120px);
+
+  background:
+    url("assets/ui/title-logo.png")
+    left center / contain no-repeat;
+
+  image-rendering: pixelated;
+}
+
+.dashboard-brand p {
+  color: #fff4d6;
+
+  font-size: clamp(13px, 1.2vw, 19px);
+
+  text-shadow: 2px 2px 0 #493722;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 8px;
+}
+
+/* 실시간 연결 표시 */
+
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: #263d36dd;
+  border: 2px solid #91b19a;
+  border-radius: 6px;
+
+  padding: 7px 12px;
+  color: #fff4d6;
+
+  font-size: 13px;
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  background: #d4bd78;
+  border-radius: 50%;
+}
+
+.live-status.connected .live-dot {
+  background: #a6e69b;
+  box-shadow: 0 0 10px #a6e69b;
+  animation: livePulse 2s infinite;
+}
+
+.live-status.error .live-dot {
+  background: #e88d80;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ========================================
+   전체 참여 학생 수
+======================================== */
+
+.dashboard-summary {
+  grid-area: summary;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cream);
+  border: 4px solid var(--line);
+  border-radius: 12px;
+
+  padding: 12px 8px;
+
+  box-shadow:
+    inset 0 4px 0 #fffbe9,
+    inset 0 -4px 0 #c9b58c,
+    0 5px 0 #49372255;
+}
+
+.summary-label {
+  font-size: clamp(13px, 1.2vw, 20px);
+  color: #806a4b;
+  text-align: center;
+}
+
+.summary-number {
+  margin-top: 8px;
+  font-size: clamp(17px, 1.8vw, 28px);
+}
+
+.summary-number strong {
+  font-size: clamp(36px, 4.5vw, 76px);
+  font-weight: normal;
+}
+
+.summary-item:nth-child(2) strong {
+  color: #52754a;
+}
+
+/* ========================================
+   본문: 엔딩 통계 + 학생 의견
+======================================== */
+
+.dashboard-content {
+  grid-area: content;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(290px, 0.85fr)
+    minmax(0, 1.5fr);
+
+  gap: clamp(12px, 1.5vw, 24px);
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.ending-panel,
+.opinion-panel {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  background: var(--cream);
+
+  border: 4px solid var(--line);
+  border-radius: 16px;
+
+  padding: clamp(12px, 1.5vw, 24px);
+
+  box-shadow:
+    inset 0 4px 0 #fffbe9,
+    inset 0 -4px 0 #c9b58c,
+    0 6px 0 #49372255;
+}
+
+.opinion-panel {
+  background: var(--paper);
+}
+
+/* 각 영역의 제목 */
+
+.panel-heading {
+  flex-shrink: 0;
+
+  background: var(--wood);
+  border: 3px solid #4a3418;
+
+  color: #fff4d6;
+
+  padding: 10px 12px;
+  text-align: center;
+
+  box-shadow:
+    inset 0 3px 0 #bd9661,
+    inset 0 -3px 0 #503722;
+}
+
+.panel-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #e9ce80;
+  margin-bottom: 5px;
+}
+
+.panel-heading h2 {
+  font-size: clamp(17px, 1.6vw, 26px);
+  font-weight: normal;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+/* ========================================
+   엔딩 도넛 그래프
+======================================== */
+
+.ending-chart-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+  min-height: 100px;
+
+  padding: 10px 0;
+}
+
+.donut-chart {
+  position: relative;
+
+  width: min(240px, 26dvh, 75%);
+  aspect-ratio: 1;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: #ded3b8;
+
+  box-shadow: 0 3px 0 #49372222;
+}
+
+.donut-center {
+  position: absolute;
+
+  width: 66%;
+  aspect-ratio: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+.donut-center strong {
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: normal;
+  line-height: 1;
+}
+
+.donut-center span {
+  margin-top: 6px;
+  color: #8a795c;
+  font-size: 12px;
+}
+
+/* ========================================
+   8가지 엔딩별 통계
+======================================== */
+
+#endingLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.legend-row {
+  display: grid;
+
+  grid-template-columns:
+    12px
+    minmax(0, 1fr)
+    auto
+    45px;
+
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 8px;
+
+  background: #fffaf0;
+  border: 1px solid #dfd1b4;
+  border-radius: 5px;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-name {
+  font-size: clamp(12px, 1.05vw, 17px);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.legend-count {
+  font-size: clamp(13px, 1.2vw, 19px);
+  white-space: nowrap;
+}
+
+.legend-percent {
+  text-align: right;
+  color: #8a795c;
+  font-size: 12px;
+}
+
+/* ========================================
+   학생 의견 공유 공간
+======================================== */
+
+.opinion-question {
+  flex-shrink: 0;
+
+  margin: 12px 0;
+  padding: 12px;
+
+  background: #eee4ce;
+  border: 2px solid #d4c29e;
+  border-radius: 8px;
+
+  text-align: center;
+  font-size: clamp(15px, 1.5vw, 24px);
+  line-height: 1.5;
+
+  word-break: keep-all;
+}
+
+/* Mentimeter 스타일 자유 배치 */
+
+.opinion-wall {
+  flex: 1;
+  min-height: 0;
+
+  position: relative;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  justify-content: space-evenly;
+
+  gap: clamp(20px, 2vw, 36px);
+
+  padding: 20px 12px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c9b58c transparent;
+}
+
+/* 개별 의견: 카드와 테두리 없음 */
+
+.opinion-item {
+  position: relative;
+
+  flex: 0 1 auto;
+  max-width: 90%;
+  min-width: 0;
+
+  padding: 5px;
+
+  text-align: center;
+
+  animation: opinionAppear 0.5s ease both;
+}
+
+.opinion-text {
+  font-size: clamp(17px, 1.6vw, 27px);
+  line-height: 1.55;
+
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.opinion-name {
+  display: block;
+  margin-top: 6px;
+
+  color: #8a795c;
+  font-size: 12px;
+}
+
+/* 의견별 색상 */
+
+.opinion-item:nth-of-type(5n + 1) {
+  color: #487a50;
+}
+
+.opinion-item:nth-of-type(5n + 2) {
+  color: #4b7596;
+}
+
+.opinion-item:nth-of-type(5n + 3) {
+  color: #a16f40;
+}
+
+.opinion-item:nth-of-type(5n + 4) {
+  color: #80678f;
+}
+
+.opinion-item:nth-of-type(5n + 5) {
+  color: #a65f50;
+}
+
+/* 자유로운 글자 크기 변화 */
+
+.opinion-item:nth-of-type(3n + 1)
+.opinion-text {
+  font-size: clamp(19px, 1.8vw, 30px);
+}
+
+.opinion-item:nth-of-type(3n + 2)
+.opinion-text {
+  font-size: clamp(16px, 1.4vw, 24px);
+}
+
+@keyframes opinionAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 의견 삭제 버튼 */
+
+.delete-opinion {
+  display: none;
+
+  margin: 8px auto 0;
+  padding: 5px 10px;
+
+  background: #f2d1c8;
+  border: 2px solid #bd7769;
+  border-radius: 5px;
+
+  color: #a74739;
+  font-size: 12px;
+}
+
+.opinion-wall.managing .delete-opinion {
+  display: block;
+}
+
+.opinion-wall.managing .opinion-item {
+  outline: 1px dashed #c9b58c;
+  border-radius: 6px;
+}
+
+/* ========================================
+   아직 공유된 의견이 없는 경우
+======================================== */
+
+.empty-opinions {
+  width: 100%;
+  margin: auto;
+
+  text-align: center;
+  color: #8a795c;
+}
+
+.empty-opinions img {
+  width: clamp(90px, 10vw, 160px);
+  aspect-ratio: 1;
+
+  object-fit: contain;
+
+  animation: clamBob 2.5s steps(5) infinite;
+}
+
+.empty-opinions p {
+  margin-top: 12px;
+  font-size: clamp(16px, 1.5vw, 22px);
+}
+
+.empty-opinions small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+/* ========================================
+   하단 교사 관리 버튼
+======================================== */
+
+.dashboard-footer {
+  grid-area: footer;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+.update-info {
+  color: #fff4d6;
+  font-size: 13px;
+
+  text-shadow: 2px 2px 0 #493722;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher-btn {
+  padding: 8px 14px;
+
+  background: var(--cream);
+  border: 3px solid var(--line);
+  border-radius: 7px;
+
+  color: var(--ink);
+  font-size: clamp(12px, 1vw, 16px);
+
+  box-shadow:
+    inset 0 3px 0 #fffbe9,
+    0 3px 0 #49372255;
+
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.teacher-btn:hover {
+  background: #fff9e8;
+  transform: translateY(-2px);
+}
+
+.teacher-btn:active {
+  transform: translateY(2px);
+}
+
+#manageBtn[aria-pressed="true"] {
+  background: var(--gold);
+}
+
+.danger-btn {
+  background: #f2d1c8;
+  border-color: #a74739;
+  color: #a74739;
+}
+
+.danger-btn:hover {
+  background: #f6bdb0;
+}
+
+/* ========================================
+   노트북 및 낮은 모니터 화면 대응
+======================================== */
+
+@media (max-height: 800px)
+       and (min-width: 901px) {
+
+  #dashboard {
+    padding: 12px 18px;
+    gap: 10px;
+  }
+
+  .header-clam {
+    width: 75px;
+  }
+
+  .dashboard-brand h1 {
+    height: 75px;
+  }
+
+  .ending-panel,
+  .opinion-panel {
+    padding: 12px;
+  }
+
+  .panel-heading {
+    padding: 7px;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+
+  .panel-heading h2 {
+    font-size: 20px;
+  }
+
+  .donut-chart {
+    width: min(180px, 23dvh, 75%);
+  }
+
+  .legend-row {
+    padding: 4px 6px;
+  }
+
+  #endingLegend {
+    gap: 4px;
+  }
+
+  .opinion-question {
+    margin: 8px 0;
+    padding: 8px;
+    font-size: 18px;
+  }
+
+  .opinion-wall {
+    padding: 12px 8px;
+    gap: 18px;
+  }
+}
+
+/* ========================================
+   태블릿 및 작은 화면 대응
+======================================== */
+
+@media (max-width: 900px) {
+
+  #dashboard {
+    height: auto;
+    min-height: 100dvh;
+
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+
+    grid-template-areas:
+      "header"
+      "summary"
+      "content"
+      "footer";
+
+    overflow: visible;
+  }
+
+  .dashboard-content {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-summary {
+    min-height: 100px;
+  }
+
+  .ending-chart-area {
+    min-height: 200px;
+  }
+
+  .donut-chart {
+    width: 180px;
+  }
+
+  .opinion-wall {
+    min-height: 350px;
+    max-height: 65dvh;
+  }
+
+  .dashboard-footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* 움직임 최소화 설정 */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login-clam,
+  .header-clam,
+  .empty-opinions img,
+  .live-dot,
+  .opinion-item {
+    animation: none;
+  }
+}
+
+
+/* ========================================
+   교사용 현황판 레이아웃 재구성
+   왼쪽: 제목 + 참여 현황 + 엔딩 결과
+   오른쪽: 대형 생태환경 기록장
+======================================== */
+
+@media (min-width: 901px) {
+
+  /* 전체 현황판 */
+  #dashboard {
+    grid-template-columns:
+      minmax(300px, 0.52fr)
+      minmax(0, 1fr);
+
+    grid-template-rows:
+      auto
+      minmax(0, 1fr)
+      auto;
+
+    grid-template-areas:
+      "header opinions"
+      "endings opinions"
+      "footer footer";
+
+    gap: 12px 18px;
+    padding: clamp(12px, 1.5vw, 24px);
+  }
+
+  /* 본문을 전체 그리드에 통합 */
+  .dashboard-content {
+    display: contents;
+  }
+
+  /* 왼쪽 상단 게임 제목 */
+  .dashboard-header {
+    grid-area: header;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .dashboard-brand {
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .header-clam {
+    width: clamp(60px, 6vw, 100px);
+  }
+
+  .dashboard-brand > div {
+    flex: 1;
+  }
+
+  .dashboard-brand h1 {
+    width: 100%;
+    height: clamp(65px, 10dvh, 110px);
+
+    background-position: center;
+  }
+
+  .dashboard-brand p {
+    font-size: clamp(12px, 1.1vw, 17px);
+    text-align: center;
+  }
+
+  .header-actions {
+    justify-content: center;
+    padding: 0;
+    gap: 8px;
+  }
+
+  /* 왼쪽 엔딩 결과 영역 */
+  .ending-panel {
+    grid-area: endings;
+
+    padding: clamp(10px, 1.2vw, 20px);
+    gap: 8px;
+  }
+
+  /* 참여 학생 수를 엔딩 영역에 통합 */
+  .dashboard-summary {
+    grid-area: auto;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    flex-shrink: 0;
+
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .summary-item {
+    padding: 8px 4px;
+
+    background: #eee4c9;
+
+    border: 2px solid #b9a784;
+    border-radius: 8px;
+
+    box-shadow:
+      inset 0 3px 0 #fff9e8,
+      0 2px 0 #c9b58c;
+  }
+
+  .summary-label {
+    font-size: clamp(12px, 1.1vw, 18px);
+  }
+
+  .summary-number {
+    margin-top: 3px;
+    font-size: 18px;
+  }
+
+  .summary-number strong {
+    font-size: clamp(28px, 3.2vw, 54px);
+    line-height: 1.1;
+  }
+
+  /* 엔딩 영역 제목 */
+  .ending-panel .panel-heading {
+    padding: 8px;
+  }
+
+  /* 도넛 그래프 */
+  .ending-chart-area {
+    flex: 1;
+    min-height: 80px;
+    padding: 4px 0;
+  }
+
+  .donut-chart {
+    width: min(220px, 23dvh, 75%);
+    max-height: 100%;
+  }
+
+  /* 엔딩별 통계 */
+  #endingLegend {
+    gap: 4px;
+  }
+
+  .legend-row {
+    padding: 5px 7px;
+  }
+
+  .legend-name {
+    font-size: clamp(12px, 1.05vw, 18px);
+  }
+
+  .legend-count {
+    font-size: clamp(14px, 1.2vw, 20px);
+  }
+
+  .legend-percent {
+    font-size: clamp(11px, 0.9vw, 15px);
+  }
+
+  /* 오른쪽 생태환경 기록장 전체 확장 */
+  .opinion-panel {
+    grid-area: opinions;
+
+    padding: clamp(14px, 1.5vw, 24px);
+  }
+
+  .opinion-panel .panel-heading {
+    padding: 14px;
+  }
+
+  .opinion-panel .panel-heading h2 {
+    font-size: clamp(22px, 2vw, 34px);
+  }
+
+  .opinion-panel .panel-label {
+    font-size: 12px;
+  }
+
+  /* 탐구 질문 강조 */
+  .opinion-question {
+    padding: 14px;
+    margin: 14px 0;
+
+    font-size: clamp(19px, 1.7vw, 28px);
+    line-height: 1.5;
+  }
+
+  /* 학생 의견 공간 확대 */
+  .opinion-wall {
+    flex: 1;
+
+    padding: 24px 16px;
+
+    gap: clamp(24px, 2.5vw, 42px);
+  }
+
+  .opinion-text {
+    font-size: clamp(20px, 1.8vw, 30px);
+  }
+
+  .opinion-item:nth-of-type(3n + 1)
+  .opinion-text {
+    font-size: clamp(22px, 2vw, 34px);
+  }
+
+  .opinion-item:nth-of-type(3n + 2)
+  .opinion-text {
+    font-size: clamp(18px, 1.6vw, 27px);
+  }
+
+  .opinion-name {
+    font-size: clamp(13px, 1.1vw, 18px);
+  }
+
+  /* 하단 관리 영역 */
+  .dashboard-footer {
+    grid-area: footer;
+  }
+}
+
+
+/* ========================================
+   노트북처럼 높이가 낮은 화면
+======================================== */
+
+@media (min-width: 901px)
+       and (max-height: 800px) {
+
+  #dashboard {
+    gap: 8px 14px;
+    padding: 10px 14px;
+  }
+
+  .header-clam {
+    width: 65px;
+  }
+
+  .dashboard-brand h1 {
+    height: 65px;
+  }
+
+  .summary-item {
+    padding: 5px 4px;
+  }
+
+  .summary-number strong {
+    font-size: 34px;
+  }
+
+  .ending-panel {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .ending-panel .panel-heading {
+    padding: 6px;
+  }
+
+  .ending-chart-area {
+    min-height: 65px;
+  }
+
+  .donut-chart {
+    width: min(160px, 19dvh, 70%);
+  }
+
+  .legend-row {
+    padding: 3px 6px;
+  }
+
+  #endingLegend {
+    gap: 3px;
+  }
+
+  .opinion-panel .panel-heading {
+    padding: 10px;
+  }
+
+  .opinion-question {
+    margin: 10px 0;
+    padding: 10px;
+    font-size: 20px;
+  }
+}
+
+
+/* ========================================
+   태블릿 및 작은 화면
+======================================== */
+
+@media (max-width: 900px) {
+
+  #dashboard {
+    grid-template-rows: auto auto auto;
+
+    grid-template-areas:
+      "header"
+      "content"
+      "footer";
+  }
+
+  .dashboard-summary {
+    grid-area: auto;
+    margin-bottom: 12px;
+  }
+
+  .summary-item {
+    padding: 10px;
+  }
+}
+
+/* ========================================
+   상단 제목 및 하단 관리 영역 정리
+======================================== */
+
+/* 상단 제목 영역 */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+
+/* 재첩과 게임 제목 배치 */
+.dashboard-brand {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0;
+  padding: 0 4px;
+}
+
+/* 재첩 캐릭터 */
+.header-clam {
+  width: clamp(65px, 5.5vw, 95px);
+  flex-shrink: 0;
+
+  margin: 0 -10px 0 0;
+}
+
+/* 게임 제목 영역 */
+.dashboard-brand > div {
+  flex: 0 1 320px;
+  min-width: 0;
+  margin: 0;
+}
+
+/* 게임 제목 이미지 */
+.dashboard-brand h1 {
+  width: 100%;
+  height: clamp(80px, 11dvh, 120px);
+
+  background-position: center;
+  background-size: 100% auto;
+
+  margin: 0;
+}
+
+/* 교사용 현황판 문구 */
+.dashboard-brand p {
+  margin: -8px 0 0;
+  padding: 0;
+
+  text-align: center;
+  font-size: clamp(12px, 1.1vw, 17px);
+  line-height: 1.3;
+}
+
+/* 하단 관리 영역 */
+.dashboard-footer {
+  gap: 10px;
+  padding: 2px 0;
+}
+
+/* 하단 버튼 전체 정렬 */
+.footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+/* 실시간 연결 및 로그아웃 */
+.footer-actions .header-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+/* 연결 상태 표시 */
+.footer-actions .live-status {
+  min-height: 36px;
+
+  padding: 7px 12px;
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+/* 하단 버튼 높이 통일 */
+.footer-actions .teacher-btn {
+  min-height: 36px;
+
+  padding: 7px 12px;
+  font-size: clamp(12px, 1vw, 15px);
+
+  white-space: nowrap;
+}
+
+/* 높이가 낮은 노트북 화면 */
+@media (max-height: 800px)
+       and (min-width: 901px) {
+
+  .dashboard-header {
+    padding: 0;
+  }
+
+  .header-clam {
+    width: 65px;
+  }
+
+  .dashboard-brand h1 {
+    height: 85px;
+  }
+
+  .dashboard-brand p {
+    font-size: 13px;
+    margin-top: -6px;
+  }
+}
+
+
+/* ========================================
+   밝고 화사한 생태환경 현황판 색상
+======================================== */
+
+:root {
+  --ink: #382619;
+  --line: #a77a4e;
+  --cream: #fffaf1;
+  --paper: #fffdf8;
+  --wood: #fff0dc;
+  --gold: #ffdb9c;
+  --blue: #d9edff;
+  --green: #83d45d;
+  --red: #d95d59;
+}
+
+/* 전체 배경: 어두운 필터 제거 */
+body {
+  background:
+    url("assets/backgrounds/title-bg.png")
+    center / cover fixed no-repeat;
+
+  background-color: #9cddff;
+}
+
+/* 로그인 화면 */
+.login-card {
+  background: #fffaf1;
+  border-color: #a77a4e;
+
+  box-shadow:
+    inset 0 4px 0 #ffffff,
+    0 5px 0 #805c3833;
+}
+
+#loginBtn {
+  background: #ffdb9c;
+  border-color: #d4a25d;
+
+  box-shadow:
+    inset 0 3px 0 #fff1cf,
+    0 4px 0 #c69a5b;
+}
+
+#loginBtn:hover {
+  background: #ffe9bd;
+}
+
+/* 교사용 현황판 문구 */
+.dashboard-brand p {
+  color: #ffffff;
+
+  text-shadow:
+    1px 1px 0 #315c85,
+    -1px -1px 0 #315c85,
+    2px 2px 0 #315c85;
+}
+
+/* 왼쪽 엔딩 결과 / 오른쪽 기록장 */
+.ending-panel,
+.opinion-panel {
+  background: #fffdf8;
+
+  border-color: #a77a4e;
+
+  box-shadow:
+    inset 0 0 0 3px #ffffff,
+    0 5px 0 #805c3833;
+}
+
+/* 영역별 제목: 어두운 나무색 제거 */
+.panel-heading {
+  background: #fff0dc;
+
+  border-color: #e4c39a;
+  border-radius: 8px;
+
+  color: #382619;
+
+  box-shadow:
+    inset 0 3px 0 #fff9ed;
+}
+
+.panel-heading h2 {
+  color: #382619;
+}
+
+.panel-label {
+  color: #b58a56;
+}
+
+/* 게임 완료 학생 */
+.summary-item:first-child {
+  background: #e7f3ff;
+  border-color: #8bbce5;
+
+  box-shadow:
+    inset 0 3px 0 #f5fbff,
+    0 3px 0 #8bbce544;
+}
+
+.summary-item:first-child .summary-label {
+  color: #3b709c;
+}
+
+.summary-item:first-child strong {
+  color: #287fc5;
+}
+
+/* 의견 공유 학생 */
+.summary-item:nth-child(2) {
+  background: #edf8df;
+  border-color: #a5cd83;
+
+  box-shadow:
+    inset 0 3px 0 #f9fff0,
+    0 3px 0 #a5cd8344;
+}
+
+.summary-item:nth-child(2) .summary-label {
+  color: #527d39;
+}
+
+.summary-item:nth-child(2) strong {
+  color: #58a93d;
+}
+
+/* 도넛 그래프 중앙 */
+.donut-center {
+  background: #fffdf8;
+}
+
+.donut-center strong {
+  color: #382619;
+}
+
+.donut-center span {
+  color: #927c65;
+}
+
+/* 엔딩별 통계 */
+.legend-row {
+  background: #fffaf2;
+  border-color: #efdfcb;
+}
+
+.legend-row:nth-child(even) {
+  background: #ffffff;
+}
+
+.legend-name {
+  color: #382619;
+}
+
+.legend-count {
+  color: #382619;
+}
+
+.legend-percent {
+  color: #806e5c;
+}
+
+/* 생태환경 기록장 제목 */
+.opinion-panel .panel-heading {
+  background: #fff0dc;
+  border-color: #e4c39a;
+}
+
+/* 탐구 질문: 밝은 하늘색 */
+.opinion-question {
+  background: #eaf5ff;
+  border-color: #b2d5f1;
+
+  color: #315d80;
+}
+
+/* 학생 의견 공간 */
+.opinion-wall {
+  background: #fffdf8;
+
+  scrollbar-color: #c7dced transparent;
+}
+
+/* 학생 의견 색상: 선명한 색상 */
+.opinion-item:nth-of-type(5n + 1) {
+  color: #3185c5;
+}
+
+.opinion-item:nth-of-type(5n + 2) {
+  color: #509b35;
+}
+
+.opinion-item:nth-of-type(5n + 3) {
+  color: #c77b27;
+}
+
+.opinion-item:nth-of-type(5n + 4) {
+  color: #8a62c4;
+}
+
+.opinion-item:nth-of-type(5n + 5) {
+  color: #d65d78;
+}
+
+/* 학생 이름 */
+.opinion-name {
+  color: #796c60;
+}
+
+/* 의견이 없을 때 */
+.empty-opinions {
+  color: #927c65;
+}
+
+/* 일반 관리 버튼 */
+.teacher-btn {
+  background: #fffaf1;
+  border-color: #b78e63;
+  color: #49301d;
+
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    0 3px 0 #805c3833;
+}
+
+.teacher-btn:hover {
+  background: #ffedcf;
+}
+
+/* 의견 관리 활성화 */
+#manageBtn[aria-pressed="true"] {
+  background: #ffdb9c;
+  border-color: #d4a25d;
+}
+
+/* 학급 데이터 초기화 */
+.danger-btn {
+  background: #ffe5e3;
+  border-color: #e99893;
+  color: #c34e49;
+}
+
+.danger-btn:hover {
+  background: #ffd2ce;
+}
+
+/* 실시간 연결 표시 */
+.footer-actions .live-status {
+  background: #f1fae8;
+  border-color: #a5cd83;
+  color: #427631;
+}
+
+.live-status.connected .live-dot {
+  background: #6bce42;
+  box-shadow: 0 0 8px #83d45d;
+}
+
+.live-status.error {
+  background: #ffe5e3;
+  border-color: #e99893;
+  color: #c34e49;
+}
+
+/* 마지막 업데이트 문구 */
+.update-info {
+  color: #ffffff;
+  text-shadow: 1px 2px 0 #315c85;
+}

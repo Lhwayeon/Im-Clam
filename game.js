@@ -1372,6 +1372,16 @@ function warnThen(next) {
 function endGame() {
   const id = judgeEnding(S), E = ENDINGS[id];
 
+  // Firebase에 엔딩 결과 자동 전송
+  if (window.clamFirebase?.saveEnding) {
+    window.clamFirebase.saveEnding(id)
+      .catch(error => {
+        console.error("엔딩 결과 전송 실패:", error);
+      });
+  } else {
+    console.error("Firebase 연결을 확인해 주세요.");
+  }
+
   setBg($('ending'), E.bg);
   Snd.bgm('ending');
   show('ending');
@@ -1447,10 +1457,23 @@ $('journalCopy').onclick = copyJournal;
 
 $('journalSave').onclick = confirmJournalSave;
 
-$('journalMemo').addEventListener('input', () => {
+function resetJournalShare() {
   $('journalSave').classList.remove('saved');
-  $('journalSave').textContent = '💾 내 기록 저장하기';
+
+  $('journalSave').textContent =
+    '📢 내 의견 공유하기';
+
   $('journalComplete').hidden = true;
+}
+
+$('journalMemo').addEventListener(
+  'input',
+  resetJournalShare
+);
+
+$('journalName').addEventListener('input', () => {
+  saveJournal();
+  resetJournalShare();
 });
 
 /* ========================================
@@ -1466,16 +1489,18 @@ function openJournal() {
   const endingId = judgeEnding(S);
   const E = ENDINGS[endingId];
 
-  // 학생이 도달한 엔딩 배경 유지
   setBg($('ecoJournal'), E.bg);
 
-  // 기존 작성 내용 불러오기
   try {
     $('journalMemo').value =
       localStorage.getItem(JOURNAL_KEY) || '';
 
+    $('journalName').value =
+      localStorage.getItem(JOURNAL_KEY + '_name') || '';
+
     $('journalSaveStatus').textContent =
-      '나만의 기록장';
+      '나만의 기록장 · 자동 저장';
+
   } catch (e) {
     $('journalSaveStatus').textContent =
       '자동 저장을 사용할 수 없어요.';
@@ -1497,14 +1522,17 @@ function updateJournalCount() {
 // 작성 내용 자동 저장
 function saveJournal() {
   const memo = $('journalMemo').value;
+  const name = $('journalName').value;
 
   updateJournalCount();
 
   try {
     localStorage.setItem(JOURNAL_KEY, memo);
+    localStorage.setItem(JOURNAL_KEY + '_name', name);
 
     $('journalSaveStatus').textContent =
       '✓ 자동 저장 완료';
+
   } catch (e) {
     $('journalSaveStatus').textContent =
       '자동 저장 실패 · 기록을 복사해 주세요.';
@@ -1537,33 +1565,81 @@ async function copyJournal() {
   }
 }
 
-function confirmJournalSave() {
-  const memo = $('journalMemo').value;
+async function confirmJournalSave() {
+  const name = $('journalName').value.trim();
+  const memo = $('journalMemo').value.trim();
+  const button = $('journalSave');
 
-  if (!memo.trim()) {
+  if (button.disabled) return;
+
+  // 이름 입력 확인
+  if (!name) {
+    $('journalSaveStatus').textContent =
+      '먼저 이름을 입력해 주세요.';
+
+    $('journalName').focus();
+    return;
+  }
+
+  // 의견 입력 확인
+  if (!memo) {
     $('journalSaveStatus').textContent =
       '먼저 나의 생각을 작성해 주세요.';
+
     $('journalMemo').focus();
     return;
   }
 
+  // Firebase 연결 확인
+  if (!window.clamFirebase?.shareJournal) {
+    $('journalSaveStatus').textContent =
+      '서버에 연결되지 않았어요. 다시 시도해 주세요.';
+    return;
+  }
+
+  saveJournal();
+
+  // 공유 중 중복 클릭 및 입력 방지
+  button.disabled = true;
+  $('journalName').disabled = true;
+  $('journalMemo').disabled = true;
+
+  button.classList.remove('saved');
+  button.textContent = '📡 의견 공유 중...';
+  $('journalComplete').hidden = true;
+
   try {
-    localStorage.setItem(JOURNAL_KEY, memo);
+    const endingId = judgeEnding(S);
+
+    await window.clamFirebase.shareJournal(
+      name,
+      memo,
+      endingId
+    );
 
     Snd.sfx('good');
 
-    $('journalSave').classList.add('saved');
-
-    $('journalSave').textContent =
-      '✓ 나의 기록 저장 완료!';
+    button.classList.add('saved');
+    button.textContent = '✓ 의견 공유 완료!';
 
     $('journalSaveStatus').textContent =
-      '✓ 저장 완료';
+      '✓ 학급 현황판에 공유되었어요.';
 
     $('journalComplete').hidden = false;
 
-  } catch (e) {
+  } catch (error) {
+
+    console.error('의견 공유 실패:', error);
+
+    button.classList.remove('saved');
+    button.textContent = '📢 다시 공유하기';
+
     $('journalSaveStatus').textContent =
-      '저장하지 못했어요. 기록을 복사해 주세요.';
+      '공유하지 못했어요. 다시 시도해 주세요.';
+
+  } finally {
+    button.disabled = false;
+    $('journalName').disabled = false;
+    $('journalMemo').disabled = false;
   }
 }

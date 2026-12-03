@@ -132,13 +132,6 @@
 <!-- 엔딩 화면 -->
 <section id="ending" class="screen bg">
 
-    <button class="gear" data-act="settings" aria-label="설정">
-        <img class="gear-img"
-             src="assets/ui/settings-icon.png"
-             alt=""
-             onerror="this.parentNode.classList.add('gear-fallback');this.remove()">
-    </button>
-
     <div class="card">
       <h2 id="endTitle"></h2>
       <div id="endClam" class="clam"></div>
@@ -177,32 +170,46 @@
       나의 생각을 자유롭게 기록해 보세요.
     </p>
 
+    <div class="journal-name-field">
+      <label for="journalName">이름</label>
+      <input
+        type="text"
+        id="journalName"
+        placeholder="이름을 입력해 주세요."
+        maxlength="20"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </div>
+
     <textarea
       id="journalMemo"
       placeholder="나의 생각을 자유롭게 작성해 보세요..."
+      maxlength="1000"
       spellcheck="false"
     ></textarea>
 
     <div class="journal-info">
-      <span id="journalSaveStatus">나만의 기록장</span>
+      <span id="journalSaveStatus">나만의 기록장 · 자동 저장</span>
       <span id="journalCount">0자</span>
     </div>
 
     <button id="journalSave" class="btn journal-save">
-  💾 내 기록 저장하기
-</button>
+      📢 내 의견 공유하기
+    </button>
 
-<div id="journalComplete" hidden>
-  나의 생각이 기록장에 저장되었어요!<br>
-  작성한 내용을 바탕으로 친구들과
-  이야기를 나누어 보세요.
-</div>
+    <div id="journalComplete" hidden>
+      나의 의견이 학급 현황판에 공유되었어요!<br>
+      친구들의 다양한 생각을 함께 살펴보세요.
+    </div>
 
     <p class="journal-private">
-      🔒 작성한 내용은 다른 사람에게 보이지 않아요.
+      🔒 공유하기를 누르기 전까지는 의견이 공개되지 않아요.<br>
+      공유한 이름과 의견은 교사용 학급 현황판에 게시돼요.
     </p>
 
     <div class="journal-buttons">
+
       <button id="journalBack" class="btn">
         ◀ 엔딩 다시 보기
       </button>
@@ -210,15 +217,43 @@
       <button id="journalCopy" class="btn blue">
         기록 복사
       </button>
+
     </div>
 
   </div>
 
 </section>
 
+
   <!-- 공용 팝업 -->
   <div id="modal" hidden><div id="box" class="box"></div></div>
 </main>
 <script src="game.js"></script>
+
+<script type="module">
+  import {
+  auth,
+  db,
+  loginStudent,
+  saveEnding,
+  shareJournal
+} from "./firebase-config.js";
+
+  window.clamFirebase = {
+  auth,
+  db,
+  loginStudent,
+  saveEnding,
+  shareJournal
+};
+
+  loginStudent()
+    .then(user => {
+      console.log("Firebase 로그인 성공:", user.uid);
+    })
+    .catch(error => {
+      console.error("Firebase 로그인 실패:", error);
+    });
+</script>
 </body>
 </html>

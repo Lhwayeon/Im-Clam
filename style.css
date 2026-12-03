@@ -2985,3 +2985,511 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     padding: 8px;
   }
 }
+
+/* ===== 생태환경 기록장 이름 작성란 ===== */
+
+.journal-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 16px 0 12px;
+  text-align: left;
+}
+
+.journal-name-field label {
+  font-size: 18px;
+  font-weight: bold;
+  color: #4a3418;
+}
+
+#journalName {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  background: #fffdf5;
+  border: 2px solid #cbb58c;
+  border-radius: 8px;
+  font-family: var(--f);
+  font-size: 18px;
+  color: #4a3418;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#journalName::placeholder {
+  color: #a89b85;
+}
+
+#journalName:focus {
+  border-color: #c99a42;
+  box-shadow: 0 0 0 3px rgba(201, 154, 66, .15);
+}
+
+/* 공유하기 버튼 */
+#journalSave {
+  width: 100%;
+  font-family: var(--f);
+}
+
+#journalSave:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 760px) {
+  .journal-name-field {
+    margin: 10px 0;
+    gap: 6px;
+  }
+
+  .journal-name-field label {
+    font-size: 16px;
+  }
+
+  #journalName {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+}
+
+/* ========================================
+   엔딩 화면 중앙 정렬 및 스크롤 최적화
+======================================== */
+
+#ending {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(8px, 1.5dvh, 20px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* 엔딩 카드 */
+#ending .card {
+  width: min(780px, 100%);
+  flex-shrink: 0;
+  margin: auto;
+  padding: clamp(10px, 2dvh, 22px);
+  gap: clamp(5px, 1dvh, 12px);
+  box-sizing: border-box;
+}
+
+/* 엔딩 제목 */
+#endTitle {
+  font-size: clamp(20px, 3.5dvh, 32px);
+  line-height: 1.3;
+  padding: 6px 16px;
+  word-break: keep-all;
+}
+
+/* 재첩 캐릭터 */
+#endClam {
+  width: clamp(70px, 17dvh, 180px);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* 엔딩 설명 */
+#ending #endDesc {
+  font-size: clamp(14px, 2dvh, 19px);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 최종 능력치 */
+#endStats {
+  gap: 6px;
+}
+
+#endStats span {
+  padding: 4px 8px;
+  font-size: clamp(12px, 1.8dvh, 17px);
+}
+
+/* 공업화 여정 기록 */
+#endReport {
+  width: 100%;
+  margin: 0;
+  padding: clamp(8px, 1.3dvh, 14px);
+}
+
+#endReport h3 {
+  font-size: clamp(16px, 2.3dvh, 22px);
+  margin: 0 0 4px;
+}
+
+#ending #endReport p {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.end-choice-summary {
+  gap: 5px;
+}
+
+.end-choice-summary span {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+/* 선택 기록 확인 */
+.end-choice-log {
+  margin-top: 8px;
+}
+
+.end-choice-log summary {
+  padding: 7px;
+  font-size: 13px;
+}
+
+.end-choice-log ol {
+  max-height: min(160px, 18dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-left: 24px;
+}
+
+.end-choice-log li {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 엔딩 질문 */
+#ending #endQ {
+  width: 100%;
+  padding: 8px;
+  font-size: clamp(13px, 1.9dvh, 18px);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 하단 버튼 */
+#ending .row {
+  width: 100%;
+  gap: 8px;
+}
+
+#ending .row .btn {
+  padding: 8px 20px;
+  font-size: clamp(14px, 2dvh, 20px);
+}
+
+/* 엔딩 화면 - 모바일 가로 모드 */
+
+@media (orientation: landscape)
+       and (max-height: 600px) {
+
+  #ending .card {
+    width: min(960px, 100%);
+    grid-template-columns: minmax(100px, 1fr)
+                           minmax(0, 3fr);
+    gap: 6px 14px;
+    padding: 10px;
+  }
+
+  #endTitle {
+    grid-column: 1 / -1;
+    font-size: 20px;
+  }
+
+  #endClam {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    width: min(130px, 30dvh);
+    align-self: center;
+  }
+
+  #endDesc {
+    grid-column: 2;
+  }
+
+  #endStats {
+    grid-column: 2;
+  }
+
+  #endReport,
+  #endQ,
+  #ending .row {
+    grid-column: 1 / -1;
+  }
+
+  #ending #endDesc {
+    font-size: 13px;
+  }
+
+  #ending #endQ {
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  #ending .row .btn {
+    padding: 5px 16px;
+    font-size: 14px;
+  }
+}
+
+/* ========================================
+   생태환경 기록장 반응형 UI 최적화
+======================================== */
+
+#ecoJournal {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(8px, 1.5dvh, 20px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 기록장 전체 */
+#ecoJournal .journal-card {
+  width: min(860px, 100%);
+  max-height: none;
+  flex-shrink: 0;
+  margin: auto;
+  padding: clamp(12px, 2.5dvh, 28px);
+  overflow: visible;
+
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1dvh, 10px);
+}
+
+/* 상단 영문 제목 */
+.journal-label {
+  font-size: clamp(10px, 1.6dvh, 16px);
+  letter-spacing: 3px;
+  margin: 0;
+}
+
+/* 기록장 제목 */
+.journal-title {
+  font-size: clamp(22px, 3.6dvh, 36px);
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* 구분선 */
+.journal-divider {
+  height: 2px;
+  flex-shrink: 0;
+  margin: 3px 0;
+}
+
+/* 탐구 질문 */
+.journal-question {
+  font-size: clamp(16px, 2.6dvh, 26px);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* 안내 문구 */
+.journal-guide {
+  font-size: clamp(12px, 1.8dvh, 17px);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 이름 입력 영역 */
+.journal-name-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.journal-name-field label {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+#journalName {
+  flex: 1;
+  width: auto;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+
+/* 의견 작성란 */
+#journalMemo {
+  width: 100%;
+  height: clamp(85px, 22dvh, 220px);
+  min-height: 85px;
+  padding: 10px 12px;
+  resize: none;
+
+  font-size: clamp(16px, 2dvh, 20px);
+  line-height: 26px;
+
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 25px,
+    #e5dcc5 25px,
+    #e5dcc5 26px
+  );
+}
+
+/* 저장 상태 및 글자 수 */
+.journal-info {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#journalCount {
+  white-space: nowrap;
+}
+
+/* 의견 공유 버튼 */
+#journalSave {
+  margin: 2px 0 0;
+  padding: clamp(8px, 1.3dvh, 14px);
+  font-size: clamp(16px, 2.4dvh, 22px);
+}
+
+/* 공유 완료 안내 */
+#journalComplete {
+  margin: 0;
+  font-size: clamp(12px, 1.7dvh, 16px);
+  line-height: 1.4;
+}
+
+#journalComplete[hidden] {
+  display: none;
+}
+
+/* 개인정보 안내 */
+.journal-private {
+  margin: 0;
+  font-size: clamp(11px, 1.5dvh, 14px);
+  line-height: 1.4;
+}
+
+/* 하단 버튼 */
+.journal-buttons {
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.journal-buttons .btn {
+  padding: 8px 16px;
+  font-size: clamp(13px, 1.9dvh, 18px);
+}
+
+/* ========================================
+   생태환경 기록장 모바일 가로 모드
+======================================== */
+
+@media (orientation: landscape)
+       and (max-height: 600px) {
+
+  #ecoJournal {
+    padding: 8px;
+  }
+
+  #ecoJournal .journal-card {
+    width: min(1000px, 100%);
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1.15fr);
+
+    grid-template-areas:
+      "label label"
+      "title title"
+      "divider divider"
+      "question name"
+      "guide memo"
+      "private info"
+      "private save"
+      "buttons complete";
+
+    gap: 5px 16px;
+    padding: 10px 16px;
+    align-items: center;
+  }
+
+  .journal-label {
+    grid-area: label;
+    font-size: 10px;
+  }
+
+  .journal-title {
+    grid-area: title;
+    font-size: 22px;
+  }
+
+  .journal-divider {
+    grid-area: divider;
+  }
+
+  .journal-question {
+    grid-area: question;
+    font-size: 17px;
+  }
+
+  .journal-guide {
+    grid-area: guide;
+    font-size: 13px;
+  }
+
+  .journal-name-field {
+    grid-area: name;
+    margin: 0;
+  }
+
+  #journalName {
+    padding: 5px 10px;
+    font-size: 16px;
+  }
+
+  #journalMemo {
+    grid-area: memo;
+    height: clamp(65px, 25dvh, 150px);
+    min-height: 65px;
+    padding: 8px;
+    font-size: 16px;
+  }
+
+  .journal-info {
+    grid-area: info;
+    font-size: 11px;
+  }
+
+  #journalSave {
+    grid-area: save;
+    padding: 7px;
+    font-size: 15px;
+  }
+
+  #journalComplete {
+    grid-area: complete;
+    font-size: 11px;
+  }
+
+  .journal-private {
+    grid-area: private;
+    font-size: 11px;
+  }
+
+  .journal-buttons {
+    grid-area: buttons;
+    gap: 6px;
+  }
+
+  .journal-buttons .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내가 재첩이라면? - 교사용 학급 현황판</title>
+
+  <link rel="stylesheet" href="teacher.css">
+</head>
+
+<body>
+
+  <!-- 교사 로그인 화면 -->
+  <section id="loginScreen">
+
+    <div class="login-card">
+
+      <img
+        class="login-logo"
+        src="assets/ui/title-logo.png"
+        alt="내가 재첩이라면?"
+      >
+
+      <img
+        class="login-clam"
+        src="assets/characters/clam-happy.png"
+        alt="재첩"
+      >
+
+      <h2>교사용 학급 현황판</h2>
+
+      <p class="login-guide">
+        교사 계정으로 로그인해 주세요.
+      </p>
+
+      <form id="loginForm">
+
+        <label for="teacherEmail">이메일</label>
+
+        <input
+          type="email"
+          id="teacherEmail"
+          placeholder="교사 이메일"
+          autocomplete="username"
+          required
+        >
+
+        <label for="teacherPassword">비밀번호</label>
+
+        <input
+          type="password"
+          id="teacherPassword"
+          placeholder="비밀번호"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" id="loginBtn">
+          로그인 ▶
+        </button>
+
+      </form>
+
+      <p id="loginError" role="alert"></p>
+
+      <a href="./index.html" class="back-link">
+        ◀ 게임 시작 화면으로
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- 교사용 학급 현황판 -->
+  <main id="dashboard" hidden>
+
+    <!-- 상단 헤더 -->
+    <header class="dashboard-header">
+
+      <div class="dashboard-brand">
+
+        <img
+          src="assets/characters/clam-happy.png"
+          alt=""
+          class="header-clam"
+        >
+
+        <div>
+          <h1>내가 재첩이라면?</h1>
+          <p>교사용 실시간 학급 현황판</p>
+        </div>
+
+      </div>
+
+
+    </header>
+
+
+    <!-- 전체 참여 현황 -->
+    
+
+    <!-- 학급 현황판 본문 -->
+    <div class="dashboard-content">
+
+      <!-- 왼쪽: 엔딩 통계 -->
+      <section class="ending-panel">
+<section class="dashboard-summary">
+
+      <div class="summary-item">
+        <span class="summary-label">게임 완료 학생</span>
+
+        <div class="summary-number">
+          <strong id="totalResults">0</strong>명
+        </div>
+      </div>
+
+      <div class="summary-item">
+        <span class="summary-label">의견 공유 학생</span>
+
+        <div class="summary-number">
+          <strong id="totalJournals">0</strong>명
+        </div>
+      </div>
+
+    </section>
+
+        <div class="panel-heading">
+          <span class="panel-label">ENDING RESULTS</span>
+          <h2>우리 반의 엔딩 결과</h2>
+        </div>
+
+        <div class="ending-chart-area">
+
+          <div id="endingChart" class="donut-chart">
+
+            <div class="donut-center">
+              <strong id="chartTotal">0</strong>
+              <span>전체 엔딩</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- 엔딩별 인원수 및 비율 -->
+        <div id="endingLegend"></div>
+
+      </section>
+
+
+      <!-- 오른쪽: 학생 의견 공유 -->
+      <section class="opinion-panel">
+
+        <div class="panel-heading">
+          <span class="panel-label">ECO JOURNAL</span>
+          <h2>우리 반의 생태환경 기록장</h2>
+        </div>
+
+        <div class="opinion-question">
+          인간과 비인간의 공존을 위한<br>
+          생태환경적 대안은 어떤 것이 있을까요?
+        </div>
+
+        <div id="opinionWall" class="opinion-wall">
+
+          <div id="emptyOpinions" class="empty-opinions">
+
+            <img
+              src="assets/characters/clam-default.png"
+              alt=""
+            >
+
+            <p>아직 공유된 의견이 없어요.</p>
+            <small>학생들의 생각을 기다리고 있어요.</small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+
+    <!-- 하단 관리 영역 -->
+    <footer class="dashboard-footer">
+
+      <div class="update-info">
+        마지막 업데이트:
+        <span id="lastUpdated">-</span>
+      </div>
+
+      <div class="footer-actions">
+        <div class="header-actions">
+
+        <div class="live-status">
+          <span class="live-dot"></span>
+          <span id="connectionStatus">연결 대기 중</span>
+        </div>
+
+        <button id="logoutBtn" class="teacher-btn">
+          로그아웃
+        </button>
+
+      </div>
+        <button
+          id="fullscreenBtn"
+          class="teacher-btn"
+        >
+          ⛶ 전체 화면
+        </button>
+
+        <button
+          id="manageBtn"
+          class="teacher-btn"
+          aria-pressed="false"
+        >
+          의견 관리
+        </button>
+
+        <button
+          id="resetBtn"
+          class="teacher-btn danger-btn"
+        >
+          학급 데이터 초기화
+        </button>
+
+      </div>
+
+    </footer>
+
+  </main>
+
+
+  <!-- Firebase 및 현황판 기능 -->
+  <script type="module" src="./teacher.js"></script>
+
+</body>
+</html>
